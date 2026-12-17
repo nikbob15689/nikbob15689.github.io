@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F4F9">
+<meta name="color-scheme" content="light">
+<title>Установить «Мой фитнес» 2.3.0 — Android APK и iPhone/iPad (PWA)</title>
+<meta name="description" content="Установка «Мой фитнес» 2.3.0: APK для Android и PWA для iPhone/iPad. Онбординг, трекинг организма, мифы, питание, проходки и ИИ-ассистент.">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+  :root {
+    --bg: #F2F4F9;
+    --card: #FFFFFF;
+    --soft: #F7F8FC;
+    --text: #17142B;
+    --muted: #6E6A85;
+    --muted-2: #9692A8;
+    --line: rgba(24, 20, 45, .08);
+    --line-strong: rgba(24, 20, 45, .14);
+    --accent: #7C4DFF;
+    --accent-deep: #5A2BE0;
+    --good: #12805C;
+    --good-bg: #E4F7EE;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(900px 560px at 12% -8%, rgba(124, 77, 255, .16), transparent 62%),
+      radial-gradient(720px 520px at 102% 14%, rgba(255, 122, 77, .12), transparent 64%),
+      radial-gradient(800px 620px at 50% 112%, rgba(47, 184, 217, .10), transparent 62%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 30px 16px 44px;
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    padding: 26px 22px 22px;
+    box-shadow: 0 26px 70px rgba(41, 34, 82, .12);
+  }
+  .hero { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .logo {
+    width: 74px; height: 74px;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(20, 12, 38, .24);
+    flex: none;
+  }
+  .logo img { width: 100%; height: 100%; display: block; }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 6px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    color: var(--accent-deep);
+    background: #F0EAFF;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0;
+    font-family: 'Unbounded', 'Manrope', sans-serif;
+    font-size: 29px;
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -.04em;
+  }
+  .lead {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 18px;
+  }
+  .features span {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 9px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .features span:nth-child(1) { color: #5B2BEA; background: #F0EAFF; }
+  .features span:nth-child(2) { color: #0E7490; background: #E4F7FC; }
+  .features span:nth-child(3) { color: #BE185D; background: #FFE9F2; }
+  .features span:nth-child(4) { color: #C2410C; background: #FFEDE5; }
+  .features span:nth-child(5) { color: #166534; background: #E3F6E9; }
+  .features span:nth-child(6) { color: #475569; background: #EEF2F7; }
+  .platforms {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .platform {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--soft);
+  }
+  .platform__head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 4px;
+  }
+  .platform__icon {
+    width: 34px; height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #EEE8FF;
+    color: var(--accent-deep);
+    flex: none;
+  }
+  .platform--ios .platform__icon { background: #E4F2FF; color: #0B63B5; }
+  .platform h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+  }
+  .platform__meta {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #A88BFF 0%, #7C4DFF 55%, #6B38F5 100%);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 12px 26px rgba(124, 77, 255, .26);
+    margin-bottom: 12px;
+  }
+  .btn:active { transform: scale(.99); }
+  .btn small {
+    font-size: 10.5px;
+    font-weight: 700;
+    opacity: .88;
+    background: rgba(255, 255, 255, .18);
+    padding: 3px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .btn--ios {
+    background: #17142B;
+    box-shadow: 0 12px 26px rgba(23, 20, 43, .20);
+  }
+  .btn--ios small { background: rgba(255, 255, 255, .14); }
+  .steps {
+    margin: 0;
+    padding: 0 0 0 18px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .steps li { margin-bottom: 5px; }
+  .steps li:last-child { margin-bottom: 0; }
+  .steps li::marker { color: var(--accent); font-weight: 800; }
+  .steps b { color: var(--text); }
+  .qr {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    background: var(--soft);
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .qr__code {
+    width: 132px; height: 132px;
+    flex: none;
+    border-radius: 12px;
+    background: #fff;
+    padding: 6px;
+    box-shadow: 0 4px 14px rgba(24, 20, 45, .08);
+  }
+  .qr__code svg { display: block; width: 100%; height: 100%; }
+  .qr__fallback {
+    margin: 0;
+    flex: none;
+    max-width: 132px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .qr strong { display: block; font-size: 13.5px; margin-bottom: 5px; }
+  .qr span { color: var(--muted); font-size: 12px; line-height: 1.45; display: block; }
+  .qr code {
+    display: inline-block;
+    margin-top: 7px;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: rgba(124, 77, 255, .08);
+    color: var(--accent-deep);
+    font-size: 10.5px;
+    word-break: break-all;
+  }
+  .section-title {
+    margin: 22px 0 9px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+  .news {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .news li {
+    position: relative;
+    padding: 9px 11px 9px 31px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #FBFBFE;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .news li::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 15px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124, 77, 255, .14);
+  }
+  .news b { color: var(--text); }
+  .note {
+    margin-top: 16px;
+    padding: 14px 15px;
+    border-radius: 16px;
+    border: 1px solid #E5DBFF;
+    background: #F5F1FF;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .note strong { display: block; color: var(--text); font-size: 13px; margin-bottom: 4px; }
+  .note--ios { border-color: #D7E9FA; background: #F2F9FF; }
+  .tech {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .tech summary {
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 12.5px;
+  }
+  .tech dl { margin: 9px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+  .tech dt { color: var(--muted-2); }
+  .tech dd { margin: 0; word-break: break-all; }
+  .tech code { font-size: 11px; color: var(--text); }
+  .links {
+    margin: 18px 0 0;
+    text-align: center;
+    color: var(--muted-2);
+    font-size: 10.5px;
+    line-height: 1.6;
+    word-break: break-word;
+  }
+  .links a { color: var(--accent-deep); text-decoration: none; font-weight: 700; }
+  .links p { margin: 4px 0 0; }
+  @media (max-width: 470px) {
+    .platforms { grid-template-columns: 1fr; }
+    h1 { font-size: 25px; }
+    .qr { align-items: flex-start; }
+  }
+  @media (max-width: 350px) {
+    .card { padding: 22px 15px 18px; }
+    .qr { flex-direction: column; align-items: center; text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <header class="hero">
+      <div class="logo"><img src="icons/icon-192.png" alt="Мой фитнес" width="74" height="74"></div>
+      <div>
+        <p class="kicker">Android APK + iPhone/iPad PWA · 2.3.0</p>
+        <h1>Мой фитнес</h1>
+      </div>
+    </header>
+
+    <p class="lead">Личный план тренировок: суперсеты, проходки в жиме, приседе и тяге, дневник, питание с КБЖУ, трекинг организма по сну, энергии и крепатуре — и ИИ-ассистент, который следит за прогрессом и регрессом.</p>
+
+    <div class="features">
+      <span>Онбординг с именем</span>
+      <span>Трекинг организма</span>
+      <span>Мифы о спорте и питании</span>
+      <span>Суперсеты и проходки</span>
+      <span>167 иллюстраций RepDB</span>
+      <span>Светлая и тёмная тема</span>
+    </div>
+
+    <div class="platforms">
+      <section class="platform platform--android" aria-labelledby="androidTitle">
+        <div class="platform__head">
+          <span class="platform__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8Z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M9 3 8 4.5M15 3l1 1.5"/><path d="M10 12v3M14 12v3"/><path d="M4 10v5M20 10v5"/></svg>
+          </span>
+          <h2 id="androidTitle">Android</h2>
+        </div>
+        <p class="platform__meta">APK · Android 7.0 и новее · интернет только для ассистента</p>
+        <a class="btn" href="Moy-Fitness-2.3.0.apk" download="Moy-Fitness-2.3.0.apk">
+          Скачать APK <small>2,0 МБ</small>
+        </a>
+        <ol class="steps">
+          <li>Скачайте APK на телефон.</li>
+          <li>Откройте файл в «Загрузках» и разрешите установку из этого источника.</li>
+          <li>Ставьте <b>поверх 1.0–2.2.1</b> — планы, история, питание и настройки сохранятся.</li>
+        </ol>
+      </section>
+
+      <section class="platform platform--ios" aria-labelledby="iosTitle">
+        <div class="platform__head">
+          <span class="platform__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 5h3"/><path d="M11 18.5h2"/></svg>
+          </span>
+          <h2 id="iosTitle">iPhone и iPad</h2>
+        </div>
+        <p class="platform__meta">PWA с экрана «Домой» · без App Store · офлайн после первого запуска</p>
+        <a class="btn btn--ios" href="index.html">
+          Открыть приложение <small>PWA</small>
+        </a>
+        <ol class="steps">
+          <li>Откройте эту страницу в <b>Safari</b> (не во встроенном браузере мессенджера).</li>
+          <li>Нажмите <b>«Поделиться»</b> → <b>«На экран “Домой”»</b> → «Добавить».</li>
+          <li>Запускайте с иконки: приложение откроется в полноэкранном режиме.</li>
+        </ol>
+      </section>
+    </div>
+
+    <div class="qr" id="qrBlock" hidden>
+      <div class="qr__code" id="qrCode" aria-label="QR-код для открытия этой страницы на телефоне"></div>
+      <p class="qr__fallback" id="qrFallback" hidden>QR-код не загрузился. Откройте этот же адрес на телефоне:</p>
+      <div>
+        <strong>Открыть на телефоне</strong>
+        <span>Наведите камеру на QR-код или отправьте ссылку на телефон. QR строится из текущего адреса страницы.</span>
+        <code id="pageUrl"></code>
+      </div>
+    </div>
+
+    <h2 class="section-title">Что нового в 2.3.0</h2>
+    <ul class="news">
+      <li><b>Знакомство при первом запуске.</b> Приветствие с именем и короткая инструкция по основным вкладкам; обучение можно пройти заново в настройках.</li>
+      <li><b>Трекинг организма.</b> Отмечайте сон, энергию и крепатуру, а приложение вместе с весом и силовой динамикой покажет «Прогресс», «Стабильно», «Нагрузку» или «Регресс».</li>
+      <li><b>Ассистент следит за восстановлением.</b> Спросите «Как моё восстановление?» или «Что с моим весом?» — ответ опирается на ваши отметки и тренировки.</li>
+      <li><b>Мифы о спорте и питании.</b> Небольшая подборка разборов в «Аналитике» — после быстрых тем.</li>
+      <li><b>Всё прежнее на месте:</b> суперсеты, проходки и e1RM, питание и КБЖУ, 167 иллюстраций, светлая и тёмная темы.</li>
+    </ul>
+
+    <div class="note">
+      <strong>Обновление без потери данных</strong>
+      Android-сборка 2.3.0 (versionCode 7) подписана тем же ключом, что 1.0–2.2.1, и устанавливается поверх любой из них. В PWA обновление подтягивается service worker’ом при следующем запуске; ключ <code>fitapp.v1</code> и сохранённые данные остаются на устройстве.
+    </div>
+
+    <div class="note note--ios">
+      <strong>Об iPhone и iPad честно</strong>
+      PWA устанавливается из Safari по HTTPS и не требует Mac. Нативный Xcode-проект для сборки IPA лежит на компьютере в папке <code>fit-app/ios/</code>: собрать и подписать его можно только на macOS с Xcode и Apple ID разработчика. Готовый подписанный IPA на Windows собрать нельзя.
+    </div>
+
+    <details class="tech">
+      <summary>Технические детали Android-сборки</summary>
+      <dl>
+        <dt>Файл</dt><dd><code>Moy-Fitness-2.3.0.apk</code></dd>
+        <dt>Размер</dt><dd>2 052 686 байт (≈2,0 МБ)</dd>
+        <dt>Версия</dt><dd><code>versionCode 7</code> · <code>versionName 2.3.0</code></dd>
+        <dt>Платформа</dt><dd>Android 7.0+ (minSdk 24, targetSdk 34)</dd>
+        <dt>SHA-256</dt><dd><code>79177747d278ccb8b4746d61a221bcb472192bb764ee3573cdd64c2898d7e93e</code></dd>
+        <dt>Подпись</dt><dd>тот же ключ, что у 1.0–2.2.1</dd>
+      </dl>
+    </details>
+
+    <div class="links">
+      <p><a href="index.html">Открыть приложение</a> · <a href="Moy-Fitness-2.3.0.apk" download>Скачать APK напрямую</a></p>
+      <p>Иллюстрации упражнений — Exercise data by <a href="https://repdb.co/exercises/" target="_blank" rel="noopener noreferrer">RepDB (repdb.co)</a>. Приложение не связано с RepDB.</p>
+      <p id="urlLine"></p>
+    </div>
+  </main>
+
+  <script src="vendor/qrcode.min.js"></script>
+  <script>
+    (function () {
+      var url = location.href.split('#')[0];
+      var block = document.getElementById('qrBlock');
+      var box = document.getElementById('qrCode');
+      var fallback = document.getElementById('qrFallback');
+      var pageUrl = document.getElementById('pageUrl');
+      var urlLine = document.getElementById('urlLine');
+      if (pageUrl) pageUrl.textContent = url;
+      if (urlLine) urlLine.textContent = url;
+
+      if (!/^https?:$/.test(location.protocol) || !block) return;
+      block.hidden = false;
+      try {
+        if (typeof qrcode !== 'function') throw new Error('qrcode library is not loaded');
+        var qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        box.innerHTML = qr.createSvgTag({
+          cellSize: 5,
+          margin: 4,
+          alt: 'QR-код: открыть страницу «Мой фитнес» на телефоне'
+        });
+      } catch (e) {
+        box.hidden = true;
+        if (fallback) fallback.hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

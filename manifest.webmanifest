@@ -1,0 +1,62 @@
+{
+  "id": "./",
+  "name": "Мой фитнес — план тренировок",
+  "short_name": "Мой фитнес",
+  "description": "Личный план тренировок: недели, суперсеты, проходки, дневник, питание и КБЖУ, ИИ-ассистент по тренировкам.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#F2F4F9",
+  "theme_color": "#F2F4F9",
+  "categories": ["fitness", "health", "lifestyle"],
+  "launch_handler": { "client_mode": "navigate-existing" },
+  "handle_links": "preferred",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Неделя и тренировка",
+      "short_name": "Неделя",
+      "description": "Текущая неделя, график и быстрый старт тренировки",
+      "url": "./?tab=week",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Мои тренировки",
+      "short_name": "План",
+      "description": "Шаблоны тренировок и упражнения",
+      "url": "./?tab=plan",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Дневник и прогресс",
+      "short_name": "Дневник",
+      "description": "История тренировок и статистика",
+      "url": "./?tab=log",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
