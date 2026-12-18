@@ -90,7 +90,7 @@
     var sheet = layer.querySelector('.onboarding__sheet');
     if (!sheet) return;
     var body = st.step === 0 ? stepWelcome() : st.step === 1 ? stepTour() : stepReady();
-    var skip = st.step < LAST_STEP
+    var skip = st.step === 1
       ? '<button type="button" class="onboarding__skip" data-action="onboarding-skip">Пропустить</button>'
       : '<span class="onboarding__skip onboarding__skip--ghost" aria-hidden="true"></span>';
     var nextLabel = st.step === 0 ? 'Далее' : st.step === 1 ? 'Понятно' : 'Начать';
@@ -250,5 +250,8 @@
 
   App.actions['onboarding-next'] = function () { startNext(); };
   App.actions['onboarding-back'] = function () { startBack(); };
-  App.actions['onboarding-skip'] = function () { finish(true); };
+  App.actions['onboarding-skip'] = function () {
+    if (!st.open || st.step !== 1) return;
+    finish(true);
+  };
 })();
