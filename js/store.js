@@ -59,6 +59,42 @@
     return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
   }
 
+  function clip(value, max) {
+    var s = String(value == null ? '' : value);
+    return s.length > max ? s.slice(0, max) : s;
+  }
+
+  function safeId(value, prefix) {
+    var s = String(value == null ? '' : value);
+    if (/^[A-Za-z0-9_-]{1,64}$/.test(s)) return s;
+    return uid(prefix || 'id');
+  }
+
+  function validId(value) {
+    return /^[A-Za-z0-9_-]{1,64}$/.test(String(value == null ? '' : value));
+  }
+
+  function safeDate(value, fallback) {
+    var s = String(value == null ? '' : value);
+    var out = fallback === undefined ? todayKey() : fallback;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return out;
+    var p = s.split('-');
+    var y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+    var dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return out;
+    return s;
+  }
+
+  /* Картинки — только локальные файлы каталога или сжатые пользовательские data:image.
+     Внешние URL из импортированной копии не загружаются (нет утечки IP и трекинга). */
+  function safeImage(value) {
+    var s = String(value == null ? '' : value).trim();
+    if (!s) return '';
+    if (/^images\/[A-Za-z0-9_\/.-]+\.(?:png|jpe?g|webp|gif)$/i.test(s) && s.indexOf('..') < 0) return s;
+    if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s) && s.length <= 900000) return s;
+    return '';
+  }
+
   function pad(n) { return String(n).padStart(2, '0'); }
 
   function dateKey(d) {
@@ -370,19 +406,20 @@
   }
 
   function normalizeExercise(e) {
-    e = e || {};
+    e = e && typeof e === 'object' ? e : {};
     var found = catalogByName(e.name);
     var noPhoto = e.source === 'none';
+    var source = e.source === 'custom' || e.source === 'none' || e.source === 'site' ? e.source : (found ? 'site' : '');
     return {
-      id: e.id || uid('ex'),
-      name: String(e.name || (found ? found.name : '')),
-      image: noPhoto ? '' : String(e.image || (found ? found.image : '')),
-      source: e.source || (found ? 'site' : ''),
+      id: safeId(e.id, 'ex'),
+      name: clip(e.name || (found ? found.name : ''), 120),
+      image: noPhoto ? '' : safeImage(e.image || (found ? found.image : '')),
+      source: source,
       sets: Math.max(1, Math.min(20, Number(e.sets) || 3)),
-      reps: String(e.reps == null || e.reps === '' ? '10' : e.reps),
-      weight: e.weight == null ? '' : String(e.weight),
-      note: String(e.note || ''),
-      superset: e.superset ? String(e.superset) : ''
+      reps: clip(e.reps == null || e.reps === '' ? '10' : e.reps, 40),
+      weight: e.weight == null ? '' : clip(e.weight, 40),
+      note: clip(e.note || '', 400),
+      superset: e.superset ? clip(e.superset, 64) : ''
     };
   }
 
@@ -392,7 +429,8 @@
     var runs = [];
     var current = null;
     list.forEach(function (ex) {
-      var gid = ex && ex.superset ? String(ex.superset) : '';
+      var gid = ex && ex.superset ? clip(ex.superset, 64) : '';
+      if (gid && !validId(gid)) gid = '';
       ex.superset = gid;
       if (!gid) {
         current = null;
@@ -442,46 +480,48 @@
   }
 
   function normalizeTemplate(t) {
-    t = t || {};
+    t = t && typeof t === 'object' ? t : {};
     return {
-      id: t.id || uid('tpl'),
-      name: String(t.name || 'Тренировка'),
-      note: String(t.note || ''),
+      id: safeId(t.id, 'tpl'),
+      name: clip(t.name || 'Тренировка', 100),
+      note: clip(t.note || '', 300),
       color: pickColor(t.color),
-      exercises: normalizeSupersets((Array.isArray(t.exercises) ? t.exercises : []).map(normalizeExercise))
+      exercises: normalizeSupersets((Array.isArray(t.exercises) ? t.exercises.slice(0, 80) : []).map(normalizeExercise))
     };
   }
 
   function normalizeHistory(h) {
-    h = h || {};
-    var exercises = (Array.isArray(h.exercises) ? h.exercises : []).map(function (e) {
+    h = h && typeof h === 'object' ? h : {};
+    var exercises = (Array.isArray(h.exercises) ? h.exercises.slice(0, 80) : []).map(function (e) {
+      e = e && typeof e === 'object' ? e : {};
       var setReps = (Array.isArray(e.setReps) ? e.setReps : []).map(function (v) {
         var n = Number(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.]/g, ''));
         return isFinite(n) ? Math.round(n) : 0;
       }).filter(function (n) { return n > 0; }).slice(0, 30);
-      var doneSets = Math.max(0, Number(e.doneSets) || 0);
-      if (!doneSets && setReps.length) doneSets = setReps.length;
+      var doneSets = Math.max(0, Math.min(100, Number(e.doneSets) || 0));
+      if (!doneSets && setReps.length) doneSets = Math.min(100, setReps.length);
       return {
-        name: String(e.name || ''),
-        image: String(e.image || ''),
-        sets: Math.max(0, Number(e.sets) || 0),
+        name: clip(e.name || '', 120),
+        image: safeImage(e.image || ''),
+        sets: Math.max(0, Math.min(100, Number(e.sets) || 0)),
         doneSets: doneSets,
-        reps: String(e.reps == null ? '' : e.reps),
-        weight: e.weight == null ? '' : String(e.weight),
+        reps: clip(e.reps == null ? '' : e.reps, 40),
+        weight: e.weight == null ? '' : clip(e.weight, 40),
         setReps: setReps,
-        superset: e.superset ? String(e.superset) : ''
+        superset: e.superset ? clip(e.superset, 64) : ''
       };
     });
     normalizeSupersets(exercises);
+    var tid = String(h.templateId || '');
     return {
-      id: h.id || uid('hist'),
-      date: String(h.date || todayKey()),
-      templateId: h.templateId || null,
-      name: String(h.name || 'Тренировка'),
+      id: safeId(h.id, 'hist'),
+      date: safeDate(h.date, todayKey()),
+      templateId: validId(tid) ? tid : null,
+      name: clip(h.name || 'Тренировка', 120),
       color: pickColor(h.color),
-      startedAt: Number(h.startedAt) || Date.now(),
-      finishedAt: Number(h.finishedAt) || Date.now(),
-      durationSec: Math.max(0, Number(h.durationSec) || 0),
+      startedAt: Math.max(0, Number(h.startedAt) || Date.now()),
+      finishedAt: Math.max(0, Number(h.finishedAt) || Date.now()),
+      durationSec: Math.max(0, Math.min(86400, Number(h.durationSec) || 0)),
       exercises: exercises,
       totalSets: exercises.reduce(function (s, e) { return s + e.doneSets; }, 0)
     };
@@ -499,15 +539,15 @@
       var weight = Math.max(0, Math.min(1000, Number(String(a.weight == null ? '' : a.weight).replace(',', '.')) || 0));
       var reps = Math.max(1, Math.min(30, Math.round(Number(a.reps) || 1)));
       var e1rm = weight > 0 ? Math.round(weight * (1 + reps / 30) * 10) / 10 : 0;
-      var date = /^\d{4}-\d{2}-\d{2}$/.test(String(a.date || '')) ? String(a.date) : todayKey();
+      var date = safeDate(a.date, todayKey());
       return {
-        id: a.id || uid('lift'),
+        id: safeId(a.id, 'lift'),
         date: date,
         lift: lift,
         weight: weight,
         reps: reps,
         e1rm: e1rm,
-        note: String(a.note || '').slice(0, 160),
+        note: clip(a.note || '', 160),
         createdAt: Number(a.createdAt) || 0
       };
     }).filter(function (a) { return a.weight > 0; })
@@ -530,8 +570,8 @@
     var list = Array.isArray(raw) ? raw : [];
     var byDate = {};
     list.forEach(function (item) {
-      item = item || {};
-      var date = /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || '')) ? String(item.date) : '';
+      item = item && typeof item === 'object' ? item : {};
+      var date = safeDate(item.date, '');
       if (!date) return;
       var sleep = clampNumber(item.sleep, 0, 14, 7);
       sleep = Math.round(sleep * 10) / 10;
@@ -541,7 +581,7 @@
       var prev = byDate[date];
       if (prev && prev.createdAt > createdAt) return;
       byDate[date] = {
-        id: item.id || uid('well'),
+        id: safeId(item.id, 'well'),
         date: date,
         sleep: sleep,
         energy: energy,
@@ -569,18 +609,18 @@
     };
     var diary = {};
     var mealKinds = ['breakfast', 'lunch', 'dinner', 'snack'];
-    if (raw.diary && typeof raw.diary === 'object') {
+    if (raw.diary && typeof raw.diary === 'object' && !Array.isArray(raw.diary)) {
       Object.keys(raw.diary).slice(-730).forEach(function (key) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
         var day = raw.diary[key];
-        var meals = Array.isArray(day && day.meals) ? day.meals : [];
+        var meals = Array.isArray(day && day.meals) ? day.meals.slice(0, 100) : [];
         diary[key] = {
-          meals: meals.slice(0, 100).map(function (m) {
-            m = m || {};
+          meals: meals.map(function (m) {
+            m = m && typeof m === 'object' ? m : {};
             var grams = clampNumber(m.grams, 1, 5000, 100);
             return {
-              id: m.id || uid('meal'),
-              name: String(m.name || 'Продукт').slice(0, 90),
+              id: safeId(m.id, 'meal'),
+              name: clip(m.name || 'Продукт', 90),
               grams: Math.round(grams),
               kcal: Math.max(0, Math.min(5000, Math.round(Number(m.kcal) || 0))),
               protein: Math.max(0, Math.min(500, Math.round((Number(m.protein) || 0) * 10) / 10)),
@@ -588,18 +628,18 @@
               carbs: Math.max(0, Math.min(800, Math.round((Number(m.carbs) || 0) * 10) / 10)),
               fiber: Math.max(0, Math.min(200, Math.round((Number(m.fiber) || 0) * 10) / 10)),
               meal: mealKinds.indexOf(m.meal) > -1 ? m.meal : 'snack',
-              time: /^\d{2}:\d{2}$/.test(String(m.time || '')) ? String(m.time) : '',
+              time: /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(m.time || '')) ? String(m.time) : '',
               source: m.source === 'custom' ? 'custom' : 'food'
             };
           })
         };
       });
     }
-    var weights = (Array.isArray(raw.weights) ? raw.weights : []).map(function (w) {
-      w = w || {};
+    var weights = (Array.isArray(raw.weights) ? raw.weights.slice(-365) : []).map(function (w) {
+      w = w && typeof w === 'object' ? w : {};
       return {
-        id: w.id || uid('weight'),
-        date: /^\d{4}-\d{2}-\d{2}$/.test(String(w.date || '')) ? String(w.date) : todayKey(),
+        id: safeId(w.id, 'weight'),
+        date: safeDate(w.date, todayKey()),
         weight: clampNumber(w.weight, 35, 250, profile.weight)
       };
     }).sort(function (a, b) { return a.date.localeCompare(b.date); }).slice(-365);
@@ -623,37 +663,63 @@
   }
 
   function sanitize(raw) {
-    if (!raw || typeof raw !== 'object') return seedState();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return seedState();
     var base = emptyState();
+    var rawProfile = raw.profile && typeof raw.profile === 'object' && !Array.isArray(raw.profile) ? raw.profile : {};
+    var rawSettings = raw.settings && typeof raw.settings === 'object' && !Array.isArray(raw.settings) ? raw.settings : {};
+    var overrides = {};
+    if (raw.overrides && typeof raw.overrides === 'object' && !Array.isArray(raw.overrides)) {
+      Object.keys(raw.overrides).slice(0, 4000).forEach(function (k) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+        var o = raw.overrides[k];
+        var tid = o && typeof o === 'object' && typeof o.templateId === 'string' ? o.templateId : null;
+        overrides[k] = { templateId: tid && validId(tid) ? tid : null };
+      });
+    }
+    var schedule = Array.isArray(raw.schedule) ? raw.schedule.slice(0, 7).map(function (x) {
+      return typeof x === 'string' && validId(x) ? x : null;
+    }) : base.schedule.slice();
+    while (schedule.length < 7) schedule.push(null);
+    var settings = {
+      restSec: Number(rawSettings.restSec) || base.settings.restSec,
+      sound: rawSettings.sound === undefined ? base.settings.sound : !!rawSettings.sound,
+      vibration: rawSettings.vibration === undefined ? base.settings.vibration : !!rawSettings.vibration,
+      notifications: rawSettings.notifications === undefined ? base.settings.notifications : !!rawSettings.notifications,
+      theme: ['light', 'dark', 'auto'].indexOf(rawSettings.theme) > -1 ? rawSettings.theme : base.settings.theme,
+      onlineAssistant: rawSettings.onlineAssistant !== false,
+      seeded: rawSettings.seeded === undefined ? base.settings.seeded : !!rawSettings.seeded,
+      tipDismissed: rawSettings.tipDismissed === undefined ? base.settings.tipDismissed : !!rawSettings.tipDismissed,
+      onboarded: false,
+      createdAt: Number(rawSettings.createdAt) || base.settings.createdAt
+    };
     var s = {
       version: VERSION,
-      profile: { name: raw.profile && raw.profile.name ? String(raw.profile.name) : '' },
-      templates: Array.isArray(raw.templates) ? raw.templates.map(normalizeTemplate) : [],
-      schedule: Array.isArray(raw.schedule) ? raw.schedule.slice(0, 7).map(function (x) { return x || null; }) : base.schedule,
-      overrides: raw.overrides && typeof raw.overrides === 'object' ? raw.overrides : {},
-      history: Array.isArray(raw.history) ? raw.history.map(normalizeHistory) : [],
-      active: raw.active && typeof raw.active === 'object' ? raw.active : null,
+      profile: { name: clip(rawProfile.name, 24) },
+      templates: Array.isArray(raw.templates) ? raw.templates.slice(0, 60).map(normalizeTemplate) : [],
+      schedule: schedule,
+      overrides: overrides,
+      history: Array.isArray(raw.history) ? raw.history.slice(0, 5000).map(normalizeHistory) : [],
+      active: raw.active && typeof raw.active === 'object' && !Array.isArray(raw.active) ? raw.active : null,
       maxAttempts: normalizeMaxAttempts(raw.maxAttempts),
       nutrition: normalizeNutrition(raw.nutrition),
       wellbeing: normalizeWellbeing(raw.wellbeing),
-      settings: Object.assign({}, base.settings, raw.settings || {})
+      settings: settings
     };
-    while (s.schedule.length < 7) s.schedule.push(null);
     var ids = {};
     s.templates.forEach(function (t) { ids[t.id] = true; });
     s.schedule = s.schedule.map(function (id) { return id && ids[id] ? id : null; });
     Object.keys(s.overrides).forEach(function (k) {
       var o = s.overrides[k];
-      if (!o || typeof o !== 'object' || (o.templateId && !ids[o.templateId])) {
-        if (o && o.templateId && !ids[o.templateId]) s.overrides[k] = { templateId: null };
-      }
+      if (o && o.templateId && !ids[o.templateId]) s.overrides[k] = { templateId: null };
     });
     if (s.active) {
       try {
         var a = s.active;
         if (!a.startedAt || !Array.isArray(a.exercises)) s.active = null;
         else {
-          s.active.exercises = a.exercises.map(function (e) {
+          var activeTid = typeof a.templateId === 'string' && validId(a.templateId) ? a.templateId : null;
+          var activeExercises = a.exercises.slice(0, 60).map(function (e) {
+            e = e && typeof e === 'object' ? e : {};
             var count = Math.max(1, Math.min(30, Number(e.sets) || 1));
             var doneRaw = Array.isArray(e.done) ? e.done : [];
             var repsRaw = Array.isArray(e.repsDone) ? e.repsDone : [];
@@ -661,38 +727,41 @@
             var repsDone = [];
             for (var si = 0; si < count; si++) {
               done.push(!!doneRaw[si]);
-              repsDone.push(repsRaw[si] == null ? '' : String(repsRaw[si]));
+              repsDone.push(repsRaw[si] == null ? '' : clip(repsRaw[si], 8));
             }
             return {
-              id: e.id || uid('aex'),
-              name: String(e.name || ''),
-              image: String(e.image || ''),
+              id: safeId(e.id, 'aex'),
+              name: clip(e.name || '', 120),
+              image: safeImage(e.image || ''),
               sets: count,
-              reps: String(e.reps == null ? '10' : e.reps),
-              weight: e.weight == null ? '' : String(e.weight),
-              note: String(e.note || ''),
-              superset: e.superset ? String(e.superset) : '',
+              reps: clip(e.reps == null ? '10' : e.reps, 40),
+              weight: e.weight == null ? '' : clip(e.weight, 40),
+              note: clip(e.note || '', 400),
+              superset: e.superset && validId(e.superset) ? String(e.superset) : '',
               done: done,
               repsDone: repsDone
             };
           });
-          normalizeSupersets(s.active.exercises);
-          s.active.restEnd = Number(a.restEnd) || null;
-          s.active.restStartedAt = Number(a.restStartedAt) || null;
-          s.active.restDuration = Number(a.restDuration) || null;
+          normalizeSupersets(activeExercises);
+          s.active = {
+            id: safeId(a.id, 'active'),
+            date: safeDate(a.date, todayKey()),
+            templateId: activeTid,
+            name: clip(a.name || 'Тренировка', 120),
+            color: pickColor(a.color),
+            startedAt: Math.max(0, Number(a.startedAt) || Date.now()),
+            restEnd: Number(a.restEnd) || null,
+            restStartedAt: Number(a.restStartedAt) || null,
+            restDuration: Number(a.restDuration) || null,
+            exercises: activeExercises
+          };
         }
       } catch (e) { s.active = null; }
     }
-    if (s.active) s.active.color = pickColor(s.active.color);
     s.settings.restSec = Math.max(15, Math.min(300, Number(s.settings.restSec) || 90));
-    s.settings.sound = !!s.settings.sound;
-    s.settings.vibration = !!s.settings.vibration;
-    s.settings.notifications = !!s.settings.notifications;
-    s.settings.onlineAssistant = s.settings.onlineAssistant !== false;
-    if (['light', 'dark', 'auto'].indexOf(s.settings.theme) < 0) s.settings.theme = 'light';
     /* Старые пользователи уже пользуются приложением — обучение им не показываем.
        Новый чистый профиль получает onboarded: false в emptyState/seedState. */
-    var hadOnboardingFlag = !!(raw.settings && typeof raw.settings.onboarded === 'boolean');
+    var hadOnboardingFlag = !!raw.settings && typeof raw.settings.onboarded === 'boolean';
     s.settings.onboarded = hadOnboardingFlag ? !!raw.settings.onboarded : true;
     return s;
   }
@@ -998,9 +1067,14 @@
   }
 
   function validateImport(data) {
-    var payload = data && data.state ? data.state : data;
-    if (!payload || typeof payload !== 'object') throw new Error('Файл не похож на резервную копию');
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Файл не похож на резервную копию');
+    var payload = data.state && typeof data.state === 'object' && !Array.isArray(data.state) ? data.state : data;
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('Файл не похож на резервную копию');
     if (!Array.isArray(payload.templates) || !Array.isArray(payload.history)) throw new Error('В файле нет данных о тренировках');
+    if (payload.templates.length > 60 || payload.history.length > 5000) throw new Error('Слишком большая резервная копия');
+    if (payload.profile && typeof payload.profile === 'object' && payload.profile.name && String(payload.profile.name).length > 200) {
+      throw new Error('Слишком длинное имя в резервной копии');
+    }
     var result = sanitize(payload);
     /* Восстановление из копии не должно запускать первичное обучение. */
     result.settings.onboarded = true;

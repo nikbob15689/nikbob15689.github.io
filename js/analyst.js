@@ -9,10 +9,10 @@
 
   var ONLINE_ENDPOINT = 'https://text.pollinations.ai/openai';
   var ONLINE_TIMEOUT = 15000;
-  var OFFTOPIC_RE = /(погод|политик|президент|новост|фильм|кино|сериал|музык|песн|видеоигр|компьютерн[а-я]* игр|автомобил|машин[аы]|программирован|javascript|python|курс валют|доллар|биткоин|криптовалют|путешеств|отел|билет|отношени|свидан|гороскоп|астролог|религи|анекдот|шутк)/;
-  var NUTRITION_RE = /(калор|кбжу|бжу|белк|белок|углевод|жир[а-я]*|рацион|диет|питани|похуд|набор масс|набрать масс|сушк|протеин|креатин|добавк|витамин|минерал|завтрак|обед|ужин|перекус|съесть|поесть|еда|блюд|продукт|порци|аппетит|голод|метаболизм|калорийн|вод[аы]|пить|жажд|омега|железо|кальций|магний|цинк|прием пищи|приём пищи|пищевар)/;
-  var STRONG_NUTRITION_RE = /(съесть|поесть|еда|блюд|продукт|порци|рацион|диет|питани|белк|белок|калор|кбжу|бжу|углевод|похуд|набрать масс|набор масс|сушк|протеин|креатин|витамин|минерал|завтрак|обед|ужин|перекус|вод[аы]|пить|жажд|аппетит|голод|метаболизм|омега|кальций|магний|цинк|пищевар)/;
-  var FITNESS_RE = /(трениров|упражнен|качал|фитнес|бодибилд|культуризм|спорт|мышц|жим|присед|тяга|становая|подтяг|отжиман|бицепс|трицепс|груд|спин|ног|плеч|дельт|пресс|корпус|ягодиц|квадрицепс|бедр|икр|подход|повтор|нагрузк|прогресс|прогрессив|отдых|восстанов|разминк|растяжк|кардио|бег|ходьб|шаг|сон|спать|крепатур|перетрен|боль|травм|сустав|поясниц|колен|(^|\s)(вес|веса|весу|весом|весе)(\s|$))/;
+  var OFFTOPIC_RE = /(?:^|[^а-я])(?:погод(?:а|ы|у|е|ой|ою|ные|ных|ная|ный|ное|ным|ными|ную|к)|политик[а-я]*|президент[а-я]*|новост(?:ь|и|ей|ям|ями|ях|ной|ные|ных|ная|ный|ное|ным|ными|ную)?|фильм[а-я]*|кино[а-я]*|сериал[а-я]*|музык[а-я]*|пес(?:н|ен)[а-я]*|видеоигр[а-я]*|компьютерн[а-я]* игр[а-я]*|автомобил[а-я]*|машин(?:а|ы|у|е|ой|ою|ами|ах|ку|ки|ок|ный|ные|ных|ная|ное|ную)?(?![а-я])|программирован[а-я]*|javascript|python|курс валют|выбор(?:ы|ов|ам|ами|ах)(?![а-я])|доллар[а-я]*|биткоин[а-я]*|криптовалют[а-я]*|путешеств[а-я]*|билет[а-я]*|отел(?:ь|я|ю|е|и|ей|ям|ями|ях|ьный|ьные|ьных|ьная|ьное|ьную)(?![а-я])|отношени[а-я]*|свидан[а-я]*|гороскоп[а-я]*|астролог[а-я]*|религи[а-я]*|анекдот[а-я]*|шут(?:к[а-я]*|и(?:ть|л|ла|ли|шь|те)|ят)(?![а-я]))/;
+  var NUTRITION_RE = /(?:^|[^а-я])(?:калор[а-я]*|кбжу|бжу|белк[а-я]*|белок(?![а-я])|углевод[а-я]*|(?:не|обез)?жир[а-я]*|рацион[а-я]*|диет[а-я]*|питани[а-я]*|похуд[а-я]*|набор масс|набрать масс|сушк[а-я]*|протеин[а-я]*|креатин[а-я]*|добавк[а-я]*|витамин[а-я]*|минерал[а-я]*|(?:по)?завтрак[а-я]*|(?:по)?обед(?:а|у|ом|е|ы|ов|ать|ает|аем|ают|ал|ала|али)?(?![а-я])|(?:по)?ужин[а-я]*|перекус[а-я]*|съе(?:сть|ст|м|л|ла|ли|шь|дим|дите|дят)|пое(?:сть|ст|м|л|ла|ли|шь|дим|дите|дят)|ед(?:а|ы|е|ой|ою)(?![а-я])|(?:вкусн|полезн|люблю|обожаю|приготов|готовлю|хочу|можно|нельзя|какую|такую|эту|свою|мою|на|за|про|без|до|после)[а-я]* еду(?![а-я])|блюд[а-я]*|продукт(?:ы|ов|а|у|ом|е|ами|ах|ный|ные|ных|ная|ное|ную)?(?![а-я])|порци[а-я]*|аппетит[а-я]*|голод[а-я]*|метаболизм[а-я]*|калорийн[а-я]*|вод(?:а|ы|у|е|ой|ою)(?![а-я])|водн[а-я]*|водичк[а-я]*|(?:вы|по|про|за|до|пере|от|на|у)?пить(?![а-я])|питьев[а-я]*|напит(?:ок|ки|ков|ком|ке|ках|очек)(?![а-я])|жажд[а-я]*|омега[а-я]*|кальци(?:й|я|ю|ем|и)(?![а-я])|магни(?:й|я|ю|ем|и)(?![а-я])|цинк(?:а|у|ом|е)?(?![а-я])|прием пищи|приемы пищи|пищевар[а-я]*)/;
+  var STRONG_NUTRITION_RE = /(?:^|[^а-я])(?:съе(?:сть|ст|м|л|ла|ли|шь|дим|дите|дят)|пое(?:сть|ст|м|л|ла|ли|шь|дим|дите|дят)|ед(?:а|ы|е|ой|ою)(?![а-я])|(?:вкусн|полезн|люблю|обожаю|приготов|готовлю|хочу|можно|нельзя|какую|такую|эту|свою|мою|на|за|про|без|до|после)[а-я]* еду(?![а-я])|блюд[а-я]*|продукт(?:ы|ов|а|у|ом|е|ами|ах|ный|ные|ных|ная|ное|ную)?(?![а-я])|порци[а-я]*|рацион[а-я]*|диет[а-я]*|питани[а-я]*|белк[а-я]*|белок(?![а-я])|калор[а-я]*|калорийн[а-я]*|кбжу|бжу|углевод[а-я]*|похуд[а-я]*|набрать масс|набор масс|сушк[а-я]*|протеин[а-я]*|креатин[а-я]*|добавк[а-я]*|витамин[а-я]*|минерал[а-я]*|(?:по)?завтрак[а-я]*|(?:по)?обед(?:а|у|ом|е|ы|ов|ать|ает|аем|ают|ал|ала|али)?(?![а-я])|(?:по)?ужин[а-я]*|перекус[а-я]*|вод(?:а|ы|у|е|ой|ою)(?![а-я])|(?:вы|по|про|за|до|пере|от|на|у)?пить(?![а-я])|питьев[а-я]*|напит(?:ок|ки|ков|ком|ке|ках|очек)(?![а-я])|жажд[а-я]*|аппетит[а-я]*|голод[а-я]*|метаболизм[а-я]*|омега[а-я]*|кальци(?:й|я|ю|ем|и)(?![а-я])|магни(?:й|я|ю|ем|и)(?![а-я])|цинк(?:а|у|ом|е)?(?![а-я])|прием пищи|приемы пищи|пищевар[а-я]*)/;
+  var FITNESS_RE = /(?:спать|(?:^|[^а-я])(?:трениров[а-я]*|упражнен[а-я]*|(?:поднима|поднять|тягать|таскать)[а-я]* желез[а-я]*|качал[а-я]*|кач(?:ать|аю|аешь|ает|аем|аете|ают|ай|айте|ал|ала|али|ало|аться|аюсь|аешься|ается|аемся|аетесь|аются)(?![а-я])|фитнес[а-я]*|бодибилд[а-я]*|культуризм[а-я]*|спорт[а-я]*|мышц[а-я]*|мышечн[а-я]*|жим(?:а|у|ом|е|ы|ов|ам|ах)?(?![а-я])|присед[а-я]*|тяг[а-я]*|станов(?:ая|ую|ой|ые|ых|ым|ыми)|подтяг[а-я]*|подтян(?:уться|усь|улся|улась|улись|итесь|ись|ется|утся)(?![а-я])|отжиман[а-я]*|бицепс[а-я]*|трицепс[а-я]*|груд[а-я]*|спин[а-я]*|ног[а-я]*|плеч[а-я]*|дельт[а-я]*|пресс[а-я]*|корпус[а-я]*|ягодиц[а-я]*|квадрицепс[а-я]*|бедр[а-я]*|икр[а-я]*|подход[а-я]*|повтор[а-я]*|нагрузк[а-я]*|прогресс[а-я]*|отдых[а-я]*|отдохн[а-я]*|восстанов[а-я]*|разминк[а-я]*|растяжк[а-я]*|кардио[а-я]*|бег(?:а|у|ом|е|и|ать|аю|аешь|ает|аем|аете|ают|ал|ала|али|ав)?(?![а-я])|бегов[а-я]*|бежк[а-я]*|ходьб[а-я]*|шаг[а-я]*|сонн[а-я]*|сон(?![а-я])|крепатур[а-я]*|перетрен[а-я]*|бол(?:ь|и|ей|ит|ят|ьно|евой|евые|евых|ела|ел|ело|ели|еть|еет|еют)(?![а-я])|травм[а-я]*|сустав[а-я]*|поясниц[а-я]*|колен[а-я]*|вес(?:а|у|ом|е|ы|ов|ам|ами|ах)?(?![а-я])|весов[а-я]*|гантел[а-я]*|штанг[а-я]*|тренажер[а-я]*|планк(?:а|у|е|ой|и|ах)?(?![а-я])|выпад(?:ы|ов|а|у|ом|е|ами|ах)?(?![а-я])|зал(?:а|у|ом|е|ы|ов|ах)?(?![а-я])))/;
 
   function onlineEnabled() {
     var s = App.state && App.state.settings;
@@ -1161,10 +1161,41 @@
       '</article>';
   }
 
-  function analystStats(stats, tracked) {
+  function moodState(org) {
+    var wb = org && org.wellbeing;
+    var key = org && org.status ? org.status.key : 'empty';
+    var metrics = [];
+    if (wb && wb.recent && wb.recent.length) {
+      if (wb.sleep != null) metrics.push('сон ' + fmt1(wb.sleep) + ' ч');
+      if (wb.energy != null) metrics.push('энергия ' + fmt1(wb.energy) + '/5');
+    }
+    var sub = metrics.join(' · ');
+    if (!org || !org.hasData) {
+      return { emoji: '🙂', label: 'Нет данных', sub: 'отметьте самочувствие', title: 'Состояние: пока нет данных' };
+    }
+    if (key === 'regress') {
+      return { emoji: '🥴', label: 'Перегруз', sub: sub || 'нужен отдых', title: 'Состояние: перегруз, нужен отдых' };
+    }
+    if (key === 'strain') {
+      if (wb && wb.soreness != null && wb.soreness >= 3.6) {
+        return { emoji: '😣', label: 'Крепатура', sub: sub || 'мышцам нужен отдых', title: 'Состояние: высокая крепатура, мышцам нужен отдых' };
+      }
+      if (wb && wb.energy != null && wb.energy <= 2.4) {
+        return { emoji: '😴', label: 'Устал', sub: sub || 'мало энергии', title: 'Состояние: усталость, мало энергии' };
+      }
+      return { emoji: '😐', label: 'Нагрузка', sub: sub || 'следите за сном', title: 'Состояние: нагрузка, следите за восстановлением' };
+    }
+    if (key === 'progress') {
+      return { emoji: '😃', label: 'Бодрый', sub: sub || 'восстановление в норме', title: 'Состояние: бодрое, восстановление в норме' };
+    }
+    return { emoji: '🙂', label: 'В норме', sub: sub || 'без отклонений', title: 'Состояние: ровное, без отклонений' };
+  }
+
+  function analystStats(stats, tracked, org) {
+    var mood = moodState(org);
     return '<div class="stats-grid analyst-stats">' +
       '<div class="stat-card stat-card--violet"><span class="stat-card__icon">' + U.icon('layers', 17) + '</span><strong>' + stats.workouts + '</strong><span>' + S.plural(stats.workouts, 'тренировка', 'тренировки', 'тренировок') + '</span></div>' +
-      '<div class="stat-card stat-card--coral"><span class="stat-card__icon">' + U.icon('target', 17) + '</span><strong>' + stats.totalSets + '</strong><span>' + S.plural(stats.totalSets, 'подход', 'подхода', 'подходов') + '</span></div>' +
+      '<div class="stat-card stat-card--coral stat-card--mood" title="' + esc(mood.title) + '"><span class="stat-card__icon">' + U.icon('heart', 17) + '</span><strong class="stat-card__emoji" role="img" aria-label="' + esc(mood.title) + '">' + mood.emoji + '</strong><span>' + esc(mood.label) + ' · ' + esc(mood.sub) + '</span></div>' +
       '<div class="stat-card stat-card--cyan"><span class="stat-card__icon">' + U.icon('trophy', 17) + '</span><strong>' + stats.prs + '</strong><span>' + S.plural(stats.prs, 'личный рекорд', 'личных рекорда', 'личных рекордов') + '</span></div>' +
       '<div class="stat-card stat-card--amber"><span class="stat-card__icon">' + U.icon('dumbbell', 17) + '</span><strong>' + tracked + '</strong><span>упражнений в анализе</span></div>' +
       '</div>';
@@ -1373,7 +1404,7 @@
     var body = '';
 
     if (tab === 'overview') {
-      body = analystStats(stats, tracked) +
+      body = analystStats(stats, tracked, org) +
         insightCards(state, stats, trends) +
         '<div class="section-label"><span>Организм</span><button type="button" class="text-btn" data-action="analyst-tab" data-tab="trends">Вся динамика</button></div>' +
         organismPanel(org, false) +
@@ -1384,7 +1415,7 @@
       }
       body += '<div class="section-label"><span>Быстрые темы</span><span>Вейдер</span></div>' +
         '<div class="principle-list">' + principlesHtml() + '</div>' +
-        '<div class="section-label"><span>Мифы и факты</span><span>Коротко</span></div>' +
+        '<div class="section-label"><span>Мифы и факты</span></div>' +
         '<div class="myth-list">' + mythsHtml() + '</div>' +
         '<div class="source-note source-note--quiet">' + U.icon('book', 15) + '<span>База знаний: принципы тренировок Джо Вейдера и восстановление. Рекомендации по весам и оценка организма считаются локально по вашей истории; чат при наличии сети отвечает онлайн, при сбое — из локальной базы.</span></div>';
     } else if (tab === 'weights') {
@@ -1612,8 +1643,8 @@
   function groupForQuestion(qn) {
     if (/(груд|жим лежа|жим лёжа)/.test(qn)) return 'Грудь';
     if (/(спин|широчайш|тяга верх|подтяг)/.test(qn)) return 'Спина';
-    if (/(ног|квадрицепс|бицепс бедра|ягодиц|присед|выпад)/.test(qn)) return 'Ноги';
-    if (/(рук|бицепс[^ ]*$|трицепс)/.test(qn)) return 'Руки';
+    if (/(?:^|[^а-я])ног|квадрицепс|бицепс бедра|ягодиц|присед|выпад/.test(qn)) return 'Ноги';
+    if (/(?:^|[^а-я])рук|бицепс[^ ]*$|трицепс/.test(qn)) return 'Руки';
     if (/(плеч|дельт|махи)/.test(qn)) return 'Плечи';
     if (/(пресс|корпус|живот|скручиван)/.test(qn)) return 'Пресс';
     return null;
@@ -1842,7 +1873,7 @@
       };
     }
     if (offTopic && !exercise) return offTopicAnswer();
-    var trainingQuestion = /(упражнен|техник|подход|повтор|программ|сплит|разминк|отдых|восстанов|сон|спать|крепатур|перетрен|травм|сустав)/.test(qn);
+    var trainingQuestion = /(упражнен|техник|подход|повтор|программ|сплит|разминк|отдых|восстанов|(?:^|[^а-я])сон(?![а-я])|спать|крепатур|перетрен|травм|сустав)/.test(qn);
     if (STRONG_NUTRITION_RE.test(qn) || (NUTRITION_RE.test(qn) && !exercise && !trainingQuestion)) return nutritionRedirectAnswer();
     if (ORGANISM_RE.test(qn)) return organismAnswer();
 
@@ -1869,6 +1900,20 @@
     return fallbackAnswer();
   }
 
+  var ONLINE_CONTEXT_MAX = 3600;
+  var ONLINE_RESPONSE_MAX = 64 * 1024;
+
+  function ctxClip(value, max) {
+    var text = String(value == null ? '' : value)
+      .replace(/[\u0000-\u001F\u007F]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (text.length > max) text = text.slice(0, max - 1).trim() + '…';
+    return text;
+  }
+
+  /* Обезличенный контекст: только цифры, группы, названия упражнений и оценка организма.
+     Имя профиля и любые поля анкеты сюда не попадают; длины строк ограничены. */
   function buildOnlineContext() {
     var state = App.state || {};
     var stats = S.overallStats(state);
@@ -1877,22 +1922,22 @@
     var ws = S.weekStats(state, S.startOfWeek(new Date()));
     parts.push('На этой неделе выполнено ' + ws.doneDays + ' из ' + ws.planned + ' запланированных дней.');
     var recent = (state.history || []).slice().sort(function (a, b) {
-      return a.date === b.date ? (Number(a.finishedAt) || 0) - (Number(b.finishedAt) || 0) : a.date.localeCompare(b.date);
+      return a.date === b.date ? (Number(a.finishedAt) || 0) - (Number(b.finishedAt) || 0) : String(a.date || '').localeCompare(String(b.date || ''));
     }).slice(-3).reverse();
     if (recent.length) {
       var rows = recent.map(function (h) {
         var exercises = (h.exercises || []).filter(function (e) { return Number(e.doneSets) > 0; }).slice(0, 5).map(function (e) {
-          var reps = Array.isArray(e.setReps) && e.setReps.length ? e.setReps.join('/') : (Number(e.doneSets) || 0) + ' подх.';
-          return e.name + (e.weight ? ' ' + e.weight + ' кг' : '') + ' × ' + reps;
+          var reps = Array.isArray(e.setReps) && e.setReps.length ? e.setReps.slice(0, 8).join('/') : (Number(e.doneSets) || 0) + ' подх.';
+          return ctxClip(e.name, 60) + (e.weight ? ' ' + ctxClip(e.weight, 12) + ' кг' : '') + ' × ' + ctxClip(reps, 40);
         });
-        return h.date + ' «' + h.name + '»: ' + exercises.join('; ');
+        return ctxClip(h.date, 10) + ' «' + ctxClip(h.name, 60) + '»: ' + exercises.join('; ');
       });
       parts.push('Последние тренировки: ' + rows.join(' | '));
     }
     var balance = S.groupBalance(state, 28);
     if (balance.top) {
       parts.push('Баланс групп за 4 недели: ' + balance.items.filter(function (i) { return i.sets > 0; }).map(function (i) {
-        return i.group + ' ' + i.pct + '%';
+        return ctxClip(i.group, 30) + ' ' + i.pct + '%';
       }).join(', ') + '.');
     }
     var org = buildOrganism(state);
@@ -1900,7 +1945,7 @@
       var wline = 'Вес тела: последнее взвешивание ' + fmt1(org.weight.latest.weight) + ' кг';
       if (org.weight.change28 != null) wline += '; за 28 дней ' + fmtSigned(org.weight.change28, 1) + ' кг';
       if (org.weight.rate != null) wline += '; темп ' + weightRateText(org.weight);
-      wline += '; цель: ' + (org.weight.configured ? GOAL_LABELS[org.weight.goal] : 'не указана') + '.';
+      wline += '; цель: ' + ctxClip(org.weight.configured ? GOAL_LABELS[org.weight.goal] : 'не указана', 40) + '.';
       parts.push(wline);
     }
     if (org.wellbeing.recent.length) {
@@ -1910,9 +1955,11 @@
       parts.push('Силовая динамика по расчётному 1ПМ: растут ' + org.strength.up + ', стабильны ' + org.strength.flat + ', снижаются ' + org.strength.down + ' упражнений.');
     }
     if (org.hasData) {
-      parts.push('Оценка организма: ' + org.status.label + '. ' + org.signals.filter(function (s) { return s.kind !== 'info'; }).slice(0, 3).map(function (s) { return s.text; }).join(' '));
+      parts.push('Оценка организма: ' + ctxClip(org.status.label, 40) + '. ' + org.signals.filter(function (s) { return s.kind !== 'info'; }).slice(0, 3).map(function (s) { return ctxClip(s.text, 140); }).join(' '));
     }
-    return parts.join('\n');
+    var out = parts.map(function (p) { return ctxClip(p, 900); }).join('\n');
+    if (out.length > ONLINE_CONTEXT_MAX) out = out.slice(0, ONLINE_CONTEXT_MAX - 1).trim() + '…';
+    return out;
   }
 
   function cleanAiText(value) {
@@ -1931,13 +1978,48 @@
     return text;
   }
 
+  function readLimitedResponse(res) {
+    var len = Number(res.headers && res.headers.get ? res.headers.get('content-length') : NaN);
+    if (isFinite(len) && len > ONLINE_RESPONSE_MAX) return Promise.reject(new Error('response too large'));
+    if (res.body && typeof res.body.getReader === 'function' && typeof TextDecoder !== 'undefined') {
+      var reader = res.body.getReader();
+      var decoder = new TextDecoder('utf-8');
+      var total = 0;
+      var text = '';
+      function pump() {
+        return reader.read().then(function (step) {
+          if (step.done) return text + decoder.decode();
+          total += step.value ? step.value.byteLength : 0;
+          if (total > ONLINE_RESPONSE_MAX) {
+            try { reader.cancel(); } catch (e) { /* ignore */ }
+            throw new Error('response too large');
+          }
+          text += decoder.decode(step.value, { stream: true });
+          return pump();
+        });
+      }
+      return pump();
+    }
+    return res.text().then(function (t) {
+      if (t.length > ONLINE_RESPONSE_MAX) throw new Error('response too large');
+      return t;
+    });
+  }
+
+  function onlineErrorNote(err) {
+    var msg = (err && err.message) || '';
+    if (msg === 'timeout') return 'Онлайн-ассистент не ответил вовремя. Это ответ из локальной базы — проверьте соединение и попробуйте ещё раз.';
+    if (err && (err.status === 402 || err.status === 429)) return 'Онлайн-ассистент временно ограничил частоту запросов. Это ответ из локальной базы — попробуйте ещё раз через минуту.';
+    return 'Не удалось получить онлайн-ответ. Это ответ из локальной базы — проверьте соединение и попробуйте ещё раз.';
+  }
+
   function requestOnlineAnswer(question) {
     var system = 'Ты — фитнес-ассистент приложения «Мой фитнес». Отвечай ТОЛЬКО на вопросы о силовых тренировках, упражнениях, программах, технике, суперсетах, восстановлении, сне и реакции организма на нагрузку (вес тела, сон, энергия, крепатура, силовая динамика). Питание, калории, БЖУ и продукты — вне твоей темы: на такой вопрос верни ровно одну фразу: «Вопросы о питании разбирает вкладка «Питание» — там калькулятор КБЖУ и дневник еды.» Если вопрос вне тренировок и восстановления, верни ровно одну фразу: «Я отвечаю только на вопросы о тренировках и восстановлении.» Не ставь медицинских диагнозов, при острой боли советуй обратиться к врачу. Пиши по-русски, кратко: 2–6 предложений или 3–5 пунктов. Без markdown-таблиц. Не выдумывай данные о пользователе. Учитывай только переданный обезличенный контекст тренировок и организма: если в нём есть вес, сон, энергия, крепатура или силовая динамика, оцени, что говорит о прогрессе, а что о регрессе. Не упоминай, что ты языковая модель, и не давай советов по лекарствам.\n\nОбезличенный контекст тренировок и организма:\n' + buildOnlineContext();
     var payload = {
       model: 'openai',
       messages: [
         { role: 'system', content: system },
-        { role: 'user', content: String(question).slice(0, 300) }
+        { role: 'user', content: ctxClip(question, 300) }
       ],
       temperature: 0.4,
       max_tokens: 420,
@@ -1949,15 +2031,32 @@
     try {
       request = fetch(ONLINE_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store',
+        redirect: 'error',
+        referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload),
         signal: controller ? controller.signal : undefined
       }).then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      }).then(function (data) {
+        if (!res.ok) {
+          var httpErr = new Error('HTTP ' + res.status);
+          httpErr.status = res.status;
+          throw httpErr;
+        }
+        if (res.type && res.type !== 'cors' && res.type !== 'basic') throw new Error('bad response type');
+        var ct = String((res.headers && res.headers.get ? res.headers.get('content-type') : '') || '').toLowerCase();
+        if (ct.indexOf('application/json') !== 0) throw new Error('bad content-type');
+        return readLimitedResponse(res);
+      }).then(function (raw) {
+        var data;
+        try { data = JSON.parse(raw); } catch (e) { throw new Error('bad json'); }
         var content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-        if (Array.isArray(content)) content = content.map(function (part) { return part && part.text || ''; }).join(' ');
+        if (Array.isArray(content)) {
+          content = content.slice(0, 20).map(function (part) { return part && typeof part.text === 'string' ? part.text : ''; }).join(' ');
+        }
+        if (typeof content !== 'string') throw new Error('empty answer');
         var text = cleanAiText(content);
         if (!text) throw new Error('empty answer');
         return text;
@@ -2023,8 +2122,8 @@
       }
       requestOnlineAnswer(text).then(function (answer) {
         finishAnswer({ text: answer, chips: local.chips, topicId: local.topicId, exerciseName: local.exerciseName });
-      }).catch(function () {
-        finishAnswer(local, 'Не удалось получить онлайн-ответ. Это ответ из локальной базы — проверьте соединение и попробуйте ещё раз.');
+      }).catch(function (err) {
+        finishAnswer(local, onlineErrorNote(err));
       });
     }, 430);
   }

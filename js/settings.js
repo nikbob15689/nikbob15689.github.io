@@ -148,7 +148,7 @@
           '<span><strong>О приложении и иллюстрациях</strong><small>Источник упражнений и версия</small></span>' +
           U.icon('chevron-right', 17) +
           '</button>' +
-          '<p class="settings-version">Мой фитнес · версия 2.3.0 · онлайн-ассистент</p>' +
+          '<p class="settings-version">Мой фитнес · версия 2.3.1 · онлайн-ассистент</p>' +
           '</div>'
       });
     }
@@ -368,7 +368,7 @@
         '<div class="about-row"><span>ИИ-ассистент</span><strong>онлайн + локальная база</strong></div>' +
         '<div class="about-row"><span>Трекинг организма</span><strong>вес, сон, энергия, крепатура</strong></div>' +
         '<div class="about-row"><span>Темы</span><strong>светлая и тёмная</strong></div>' +
-        '<div class="about-row"><span>Версия</span><strong>2.3.0</strong></div>' +
+        '<div class="about-row"><span>Версия</span><strong>2.3.1</strong></div>' +
         '<div class="about-row"><span>Хранение данных</span><strong>локально</strong></div>' +
         '<p class="about-legal">Иллюстрации упражнений — Exercise data by RepDB (<a href="https://repdb.co" target="_blank" rel="noopener noreferrer">repdb.co</a>), используются по лицензии RepDB Free Tier. Приложение не связано с этим сайтом.</p>',
       footer: '<button type="button" class="btn btn--ghost btn--wide" data-sheet-close>Закрыть</button>'
@@ -376,6 +376,8 @@
   }
 
   /* Импорт */
+  var MAX_IMPORT_BYTES = 12 * 1024 * 1024;
+
   function bindImport() {
     var input = document.getElementById('importInput');
     if (!input) return;
@@ -383,15 +385,34 @@
       var file = input.files && input.files[0];
       input.value = '';
       if (!file) return;
+      if (file.size === 0) {
+        U.toast('Файл пустой — выберите резервную копию', 'error');
+        return;
+      }
+      if (file.size > MAX_IMPORT_BYTES) {
+        U.toast('Файл слишком большой: максимум 12 МБ', 'error');
+        return;
+      }
       var reader = new FileReader();
       reader.onerror = function () { U.toast('Не удалось прочитать файл', 'error'); };
+      reader.onabort = function () { U.toast('Чтение файла прервано', 'error'); };
       reader.onload = function () {
+        if (typeof reader.result !== 'string') {
+          U.toast('Не удалось прочитать файл', 'error');
+          return;
+        }
+        var raw;
+        try {
+          raw = JSON.parse(reader.result);
+        } catch (e) {
+          U.toast('Файл повреждён: это не JSON', 'error');
+          return;
+        }
         var imported;
         try {
-          var data = JSON.parse(reader.result);
-          imported = S.validateImport(data);
+          imported = S.validateImport(raw);
         } catch (e) {
-          U.toast(e.message || 'Некорректный файл', 'error');
+          U.toast(e && e.name === 'Error' && e.message ? e.message : 'Некорректный файл', 'error');
           return;
         }
         U.confirm({

@@ -75,11 +75,10 @@
       '</div>' +
       '<span class="onboarding__eyebrow">Всё готово</span>' +
       '<h1 class="onboarding__title" id="onboardingTitle">' + (name ? 'Приятных тренировок, ' + esc(name) + '!' : 'Приятных тренировок!') + '</h1>' +
-      '<p class="onboarding__lead">Три подсказки напоследок — и можно начинать:</p>' +
+      '<p class="onboarding__lead">Две подсказки напоследок — и можно начинать:</p>' +
       '<ul class="onboarding__list">' +
       '<li><span class="onboarding__list-icon">' + U.icon('play', 15) + '</span><span><strong>Тренировка</strong>На вкладке «Неделя» нажмите «Начать тренировку», отмечайте подходы и повторы.</span></li>' +
       '<li><span class="onboarding__list-icon">' + U.icon('heart', 15) + '</span><span><strong>Организм</strong>В «Аналитике» нажмите «Отметить самочувствие» — ассистент будет следить за сном, энергией, крепатурой и весом.</span></li>' +
-      '<li><span class="onboarding__list-icon">' + U.icon('smartphone', 15) + '</span><span><strong>Установка</strong>В настройках откройте «Как установить на телефон», чтобы добавить приложение на главный экран.</span></li>' +
       '</ul>' +
       '</div>';
   }

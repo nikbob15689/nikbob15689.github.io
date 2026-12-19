@@ -2154,6 +2154,7 @@ input[type="date"].input { color-scheme: dark; }
   object-fit: cover;
 }
 .photo-card__ph { color: var(--muted-2); opacity: 0.45; }
+.photo-card__img.is-empty img { display: none; }
 .photo-card__side { display: flex; flex-direction: column; justify-content: center; gap: 9px; min-width: 0; flex: 1; }
 .photo-source { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 9px; font-weight: 600; line-height: 1.4; }
 .photo-source a { color: var(--accent); }
@@ -3135,6 +3136,8 @@ html.js .app-splash { display: grid; }
 
 .analyst-stats { margin-bottom: 2px; }
 .analyst-stats .stat-card strong { font-size: 22px; }
+.analyst-stats .stat-card--mood .stat-card__emoji { font-size: 25px; line-height: 1.05; letter-spacing: 0; }
+.analyst-stats .stat-card--mood > span:last-child { line-height: 1.35; }
 
 .analyst-callout {
   display: flex;

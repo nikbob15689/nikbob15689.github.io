@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; font-src 'self' file:; connect-src 'self' https://text.pollinations.ai; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; frame-src 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F2F4F9">
   <meta name="color-scheme" content="light dark">
@@ -13,19 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Мой фитнес">
   <meta name="format-detection" content="telephone=no">
   <title>Мой фитнес — план тренировок</title>
-  <script>
-    (function () {
-      try {
-        var raw = localStorage.getItem('fitapp.v1');
-        var settings = raw ? (JSON.parse(raw).settings || {}) : {};
-        var theme = settings.theme || 'light';
-        if (theme === 'auto') theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
-      } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    })();
-  </script>
+  <script src="js/boot.js"></script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -35,13 +25,6 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/nutrition.css">
   <link rel="stylesheet" href="css/extras.css">
-  <script>
-    document.documentElement.classList.add('js');
-    setTimeout(function () {
-      var splash = document.getElementById('appSplash');
-      if (splash) splash.classList.add('is-hidden');
-    }, 6000);
-  </script>
 </head>
 <body>
   <div class="app-bg" aria-hidden="true"></div>

@@ -286,7 +286,7 @@
 
     var rows = S.DAYS_FULL.map(function (name, i) {
       var options = '<option value="">Отдых</option>' + templates.map(function (t) {
-        return '<option value="' + t.id + '"' + (draft[i] === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>';
+        return '<option value="' + esc(t.id) + '"' + (draft[i] === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>';
       }).join('');
       return '<div class="schedule-edit-row' + (focusWd === i ? ' is-focused' : '') + '">' +
         '<span class="schedule-edit-day"><b>' + S.DAYS_SHORT[i] + '</b><span>' + esc(name) + '</span></span>' +

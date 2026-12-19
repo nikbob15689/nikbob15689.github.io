@@ -34,7 +34,7 @@
   App.thumb = function (image, name, cls) {
     return '<span class="thumb ' + (cls || '') + '">' +
       '<span class="thumb__ph">' + U.icon('dumbbell', 16) + '</span>' +
-      (image ? '<img src="' + esc(image) + '" alt="' + esc(name || '') + '" loading="lazy" onerror="this.remove()">' : '') +
+      (image ? '<img src="' + esc(image) + '" alt="' + esc(name || '') + '" loading="lazy">' : '') +
       '</span>';
   };
 
@@ -928,6 +928,19 @@
         }
       }
     });
+
+    /* Битая картинка: без inline onerror (CSP). Событие error не всплывает — ловим на фазе захвата. */
+    document.addEventListener('error', function (ev) {
+      var t = ev.target;
+      if (!t || t.tagName !== 'IMG' || !t.closest) return;
+      var thumb = t.closest('.thumb');
+      if (thumb) {
+        if (t.parentNode) t.parentNode.removeChild(t);
+        return;
+      }
+      var photo = t.closest('.photo-card__img');
+      if (photo) photo.classList.add('is-empty');
+    }, true);
 
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && !U.topSheet()) {

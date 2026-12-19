@@ -1,15 +1,17 @@
 /* Service worker: офлайн-кэш приложения и фотографий */
 importScripts('./data/catalog.js');
 
-const VERSION = 'fit-app-v2.3.0';
+const VERSION = 'fit-app-v2.3.1';
 const CORE = [
   './',
   './index.html',
+  './download.html',
   './manifest.webmanifest',
   './css/fonts.css',
   './css/app.css',
   './css/nutrition.css',
   './css/extras.css',
+  './js/boot.js',
   './js/store.js',
   './js/ui.js',
   './js/app.js',
@@ -22,6 +24,8 @@ const CORE = [
   './js/workout.js',
   './js/maxattempts.js',
   './js/nutrition.js',
+  './js/download-page.js',
+  './vendor/qrcode.min.js',
   './data/catalog.js',
   './data/nutrition.js',
   './icons/icon-192.png',

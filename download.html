@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F4F9">
 <meta name="color-scheme" content="light">
-<title>Установить «Мой фитнес» 2.3.0 — Android APK и iPhone/iPad (PWA)</title>
-<meta name="description" content="Установка «Мой фитнес» 2.3.0: APK для Android и PWA для iPhone/iPad. Онбординг, трекинг организма, мифы, питание, проходки и ИИ-ассистент.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file:; font-src 'self' file:; connect-src 'none'; media-src 'none'; manifest-src 'self'; worker-src 'none'; frame-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Установить «Мой фитнес» 2.3.1 — Android APK и iPhone/iPad (PWA)</title>
+<meta name="description" content="Установка «Мой фитнес» 2.3.1: APK для Android и PWA для iPhone/iPad. Онбординг, трекинг организма, мифы, питание, проходки и ИИ-ассистент.">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="stylesheet" href="css/fonts.css">
 <style>
@@ -278,6 +280,7 @@
     line-height: 1.55;
   }
   .note strong { display: block; color: var(--text); font-size: 13px; margin-bottom: 4px; }
+  .note a { color: var(--accent-deep); font-weight: 700; }
   .note--ios { border-color: #D7E9FA; background: #F2F9FF; }
   .tech {
     margin-top: 16px;
@@ -325,7 +328,7 @@
     <header class="hero">
       <div class="logo"><img src="icons/icon-192.png" alt="Мой фитнес" width="74" height="74"></div>
       <div>
-        <p class="kicker">Android APK + iPhone/iPad PWA · 2.3.0</p>
+        <p class="kicker">Android APK + iPhone/iPad PWA · 2.3.1</p>
         <h1>Мой фитнес</h1>
       </div>
     </header>
@@ -350,13 +353,14 @@
           <h2 id="androidTitle">Android</h2>
         </div>
         <p class="platform__meta">APK · Android 7.0 и новее · интернет только для ассистента</p>
-        <a class="btn" href="Moy-Fitness-2.3.0.apk" download="Moy-Fitness-2.3.0.apk">
-          Скачать APK <small>2,0 МБ</small>
+        <a class="btn" href="Moy-Fitness-2.3.1.apk" download="Moy-Fitness-2.3.1.apk">
+          Скачать APK <small>2.3.1 · ≈2,0 МБ</small>
         </a>
         <ol class="steps">
-          <li>Скачайте APK на телефон.</li>
-          <li>Откройте файл в «Загрузках» и разрешите установку из этого источника.</li>
-          <li>Ставьте <b>поверх 1.0–2.2.1</b> — планы, история, питание и настройки сохранятся.</li>
+          <li>Скачайте APK 2.3.1 на телефон.</li>
+          <li>Если уже стоит «Мой фитнес» 1.0–2.3.0, сначала откройте старую версию → <b>Настройки → Скачать резервную копию</b> (файл JSON).</li>
+          <li>Удалите старую версию (новая подпись не ставится поверх неё), откройте APK в «Загрузках» и разрешите установку из этого источника.</li>
+          <li>Запустите 2.3.1 → <b>Настройки → Импортировать резервную копию</b> — планы, история, питание и настройки вернутся.</li>
         </ol>
       </section>
 
@@ -389,18 +393,18 @@
       </div>
     </div>
 
-    <h2 class="section-title">Что нового в 2.3.0</h2>
+    <h2 class="section-title">Что нового в 2.3.1</h2>
     <ul class="news">
-      <li><b>Знакомство при первом запуске.</b> Приветствие с именем и короткая инструкция по основным вкладкам; обучение можно пройти заново в настройках.</li>
-      <li><b>Трекинг организма.</b> Отмечайте сон, энергию и крепатуру, а приложение вместе с весом и силовой динамикой покажет «Прогресс», «Стабильно», «Нагрузку» или «Регресс».</li>
-      <li><b>Ассистент следит за восстановлением.</b> Спросите «Как моё восстановление?» или «Что с моим весом?» — ответ опирается на ваши отметки и тренировки.</li>
-      <li><b>Мифы о спорте и питании.</b> Небольшая подборка разборов в «Аналитике» — после быстрых тем.</li>
-      <li><b>Всё прежнее на месте:</b> суперсеты, проходки и e1RM, питание и КБЖУ, 167 иллюстраций, светлая и тёмная темы.</li>
+      <li><b>Защита и приватность.</b> Строгий CSP без inline-скриптов, проверка и ограничение импортируемого JSON (до 12 МБ, только известные поля), безопасная обработка ответа онлайн-ассистента (таймаут, лимит размера, проверка формата, без имени профиля), запрет посторонних путей и cleartext-трафика в Android-обёртке.</li>
+      <li><b>Знакомство при первом запуске.</b> Приветствие с обязательным именем и короткой инструкцией; пункт «Установка / Как установить» убран; обучение можно пройти заново в настройках.</li>
+      <li><b>Аналитика организма.</b> Вместо карточки «Подходы» — эмодзи-состояние по весу, сну, энергии, крепатуре и силовой динамике; у «Мифов и фактов» убрана подпись «Коротко».</li>
+      <li><b>Ассистент.</b> Отвечает про тренировки и восстановление, вопросы о питании перенаправляет во вкладку «Питание», офтоп отклоняет локально; онлайн отправляет только обезличенный контекст.</li>
+      <li><b>Всё прежнее на месте:</b> суперсеты, проходки и e1RM, питание и КБЖУ, 167 иллюстраций, светлая и тёмная темы, офлайн-работа.</li>
     </ul>
 
     <div class="note">
-      <strong>Обновление без потери данных</strong>
-      Android-сборка 2.3.0 (versionCode 7) подписана тем же ключом, что 1.0–2.2.1, и устанавливается поверх любой из них. В PWA обновление подтягивается service worker’ом при следующем запуске; ключ <code>fitapp.v1</code> и сохранённые данные остаются на устройстве.
+      <strong>Важно: подпись 2.3.1 и перенос данных</strong>
+      Прежний ключ подписи утерян, поэтому APK 2.3.1 подписана <b>новым ключом</b> и не устанавливается поверх 1.0–2.3.0. Чтобы сохранить данные: в старой версии откройте <b>Настройки → Скачать резервную копию</b>, удалите старую версию, установите 2.3.1 и импортируйте файл в настройках. Старый APK 2.3.0 остаётся доступен по <a href="Moy-Fitness-2.3.0.apk" download>отдельной ссылке</a>. В PWA обновление подтягивается service worker’ом; ключ <code>fitapp.v1</code> и данные остаются на устройстве.
     </div>
 
     <div class="note note--ios">
@@ -411,51 +415,24 @@
     <details class="tech">
       <summary>Технические детали Android-сборки</summary>
       <dl>
-        <dt>Файл</dt><dd><code>Moy-Fitness-2.3.0.apk</code></dd>
-        <dt>Размер</dt><dd>2 052 619 байт (≈2,0 МБ)</dd>
-        <dt>Версия</dt><dd><code>versionCode 7</code> · <code>versionName 2.3.0</code></dd>
+        <dt>Файл</dt><dd><code>Moy-Fitness-2.3.1.apk</code></dd>
+        <dt>Размер</dt><dd>2 065 209 байт (≈2,0 МБ)</dd>
+        <dt>Версия</dt><dd><code>versionCode 8</code> · <code>versionName 2.3.1</code></dd>
         <dt>Платформа</dt><dd>Android 7.0+ (minSdk 24, targetSdk 34)</dd>
-        <dt>SHA-256</dt><dd><code>9483589284c35ba312040df366c3475e5f3297736e434a008b6eb8a60e6f987f</code></dd>
-        <dt>Подпись</dt><dd>тот же ключ, что у 1.0–2.2.1</dd>
+        <dt>SHA-256</dt><dd><code>9e6a7ca56995b09d41b5a548155dbfeb3febf8f2bf6980a26525407e305317bf</code></dd>
+        <dt>Подпись</dt><dd>новый ключ (RSA 2048), SHA-256 сертификата <code>668e29de72c5b4e2e5d15e8d73d84f778a1bebbbdbec727984bf5a360e55ef49</code>; несовместима с 1.0–2.3.0</dd>
+        <dt>Предыдущая</dt><dd><code>Moy-Fitness-2.3.0.apk</code> (versionCode 7, прежняя подпись)</dd>
       </dl>
     </details>
 
     <div class="links">
-      <p><a href="index.html">Открыть приложение</a> · <a href="Moy-Fitness-2.3.0.apk" download>Скачать APK напрямую</a></p>
+      <p><a href="index.html">Открыть приложение</a> · <a href="Moy-Fitness-2.3.1.apk" download>Скачать APK 2.3.1 напрямую</a> · <a href="Moy-Fitness-2.3.0.apk" download>APK 2.3.0 (прежняя подпись)</a></p>
       <p>Иллюстрации упражнений — Exercise data by <a href="https://repdb.co/exercises/" target="_blank" rel="noopener noreferrer">RepDB (repdb.co)</a>. Приложение не связано с RepDB.</p>
       <p id="urlLine"></p>
     </div>
   </main>
 
   <script src="vendor/qrcode.min.js"></script>
-  <script>
-    (function () {
-      var url = location.href.split('#')[0];
-      var block = document.getElementById('qrBlock');
-      var box = document.getElementById('qrCode');
-      var fallback = document.getElementById('qrFallback');
-      var pageUrl = document.getElementById('pageUrl');
-      var urlLine = document.getElementById('urlLine');
-      if (pageUrl) pageUrl.textContent = url;
-      if (urlLine) urlLine.textContent = url;
-
-      if (!/^https?:$/.test(location.protocol) || !block) return;
-      block.hidden = false;
-      try {
-        if (typeof qrcode !== 'function') throw new Error('qrcode library is not loaded');
-        var qr = qrcode(0, 'M');
-        qr.addData(url);
-        qr.make();
-        box.innerHTML = qr.createSvgTag({
-          cellSize: 5,
-          margin: 4,
-          alt: 'QR-код: открыть страницу «Мой фитнес» на телефоне'
-        });
-      } catch (e) {
-        box.hidden = true;
-        if (fallback) fallback.hidden = false;
-      }
-    })();
-  </script>
+  <script src="js/download-page.js"></script>
 </body>
 </html>

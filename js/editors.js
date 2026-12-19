@@ -512,7 +512,7 @@
       }
       return '<div class="photo-card">' +
         '<div class="photo-card__img">' + (draft.image
-          ? '<img src="' + esc(draft.image) + '" alt="' + esc(draft.name) + '" onerror="this.parentElement.classList.add(\'is-empty\')">'
+          ? '<img src="' + esc(draft.image) + '" alt="' + esc(draft.name) + '">'
           : '') + '<span class="photo-card__ph">' + U.icon('image', 30) + '</span></div>' +
         '<div class="photo-card__side">' + status +
         '<div class="photo-card__buttons">' +
