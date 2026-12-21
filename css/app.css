@@ -2161,6 +2161,56 @@ input[type="date"].input { color-scheme: dark; }
 .photo-source.is-muted { color: var(--muted-2); }
 .photo-card__buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
+/* Вариации упражнения в редакторе */
+.ex-variations {
+  margin: 0 0 11px;
+  padding: 10px 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.023);
+}
+.ex-variations__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.ex-variations__head .icon { flex: 0 0 auto; color: var(--accent); }
+.ex-variations__hint {
+  margin: 3px 0 9px;
+  color: var(--muted-2);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.ex-variations__list { display: flex; flex-wrap: wrap; gap: 6px; }
+.variation-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 9px 3px 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font: inherit;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.variation-chip:hover { border-color: var(--line-strong); color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.variation-chip.is-active { border-color: var(--accent-line); color: var(--text); background: var(--accent-soft); }
+.variation-chip.is-active .icon { flex: 0 0 auto; color: var(--accent); }
+.variation-chip .thumb { border-radius: 999px; }
+.variation-chip__text { min-width: 0; overflow-wrap: anywhere; }
+
 .param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .param-grid .stepper { width: 100%; }
 .param-grid .input { height: 47px; }
@@ -4146,6 +4196,7 @@ html.js .app-splash { display: grid; }
 [data-theme="light"] .pick-row,
 [data-theme="light"] .editor-ex,
 [data-theme="light"] .photo-card,
+[data-theme="light"] .ex-variations,
 [data-theme="light"] .chip,
 [data-theme="light"] .settings-action,
 [data-theme="light"] .schedule-dot.is-empty,
@@ -4157,6 +4208,9 @@ html.js .app-splash { display: grid; }
   background: #F5F6FA;
 }
 [data-theme="light"] .chip { border-color: #E4E2ED; }
+[data-theme="light"] .variation-chip { border-color: #E4E2ED; background: #FFFFFF; }
+[data-theme="light"] .variation-chip:hover { border-color: #D2CCE6; background: #F1EEFA; }
+[data-theme="light"] .variation-chip.is-active { border-color: var(--accent-line); background: var(--accent-soft); }
 [data-theme="light"] .chip.is-active { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
 [data-theme="light"] .schedule-row:hover,
 [data-theme="light"] .action-item:hover,

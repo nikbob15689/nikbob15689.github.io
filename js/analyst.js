@@ -7,8 +7,19 @@
   var U = window.UI;
   var esc = U.esc;
 
-  var ONLINE_ENDPOINT = 'https://text.pollinations.ai/openai';
-  var ONLINE_TIMEOUT = 15000;
+  /* Бесплатные онлайн-провайдеры без API-ключей. Запрос уходит в волну 1 (AI Horde и GrexLabs
+     параллельно); если оба не ответили — волна 2 (AI Horde Llama, GrexLabs Gemma и legacy Pollinations).
+     Первый валидный ответ побеждает; при полном сбое показывается локальный ответ. */
+  var ONLINE_PROVIDERS = [
+    { id: 'horde-apertus', label: 'AI Horde', url: 'https://oai.aihorde.net/v1/chat/completions', model: 'koboldcpp/Apertus-v1.5-8B', wave: 1, timeout: 12000 },
+    { id: 'grex-deepseek', label: 'GrexLabs', url: 'https://www.grexlabs.in/api/v1/chat/completions', model: 'deepseek/deepseek-v4:free', wave: 1, timeout: 12000 },
+    { id: 'horde-llama', label: 'AI Horde', url: 'https://oai.aihorde.net/v1/chat/completions', model: 'koboldcpp/Llama-3.2-3B-Instruct', wave: 2, timeout: 10500 },
+    { id: 'grex-gemma', label: 'GrexLabs', url: 'https://www.grexlabs.in/api/v1/chat/completions', model: 'google/gemma-4-31b-it:free', wave: 2, timeout: 10500 },
+    { id: 'pollinations', label: 'Pollinations', url: 'https://text.pollinations.ai/openai', model: 'openai', wave: 2, timeout: 6000, legacy: true }
+  ];
+  var ONLINE_WAVE_TIMEOUT = [13000, 12000];
+  var ONLINE_TIMEOUT = 13000;
+  var ONLINE_MIN_LEN = 20;
   var OFFTOPIC_RE = /(?:^|[^а-я])(?:погод(?:а|ы|у|е|ой|ою|ные|ных|ная|ный|ное|ным|ными|ную|к)|политик[а-я]*|президент[а-я]*|новост(?:ь|и|ей|ям|ями|ях|ной|ные|ных|ная|ный|ное|ным|ными|ную)?|фильм[а-я]*|кино[а-я]*|сериал[а-я]*|музык[а-я]*|пес(?:н|ен)[а-я]*|видеоигр[а-я]*|компьютерн[а-я]* игр[а-я]*|автомобил[а-я]*|машин(?:а|ы|у|е|ой|ою|ами|ах|ку|ки|ок|ный|ные|ных|ная|ное|ную)?(?![а-я])|программирован[а-я]*|javascript|python|курс валют|выбор(?:ы|ов|ам|ами|ах)(?![а-я])|доллар[а-я]*|биткоин[а-я]*|криптовалют[а-я]*|путешеств[а-я]*|билет[а-я]*|отел(?:ь|я|ю|е|и|ей|ям|ями|ях|ьный|ьные|ьных|ьная|ьное|ьную)(?![а-я])|отношени[а-я]*|свидан[а-я]*|гороскоп[а-я]*|астролог[а-я]*|религи[а-я]*|анекдот[а-я]*|шут(?:к[а-я]*|и(?:ть|л|ла|ли|шь|те)|ят)(?![а-я]))/;
   var NUTRITION_RE = /(?:^|[^а-я])(?:калор[а-я]*|кбжу|бжу|белк[а-я]*|белок(?![а-я])|углевод[а-я]*|(?:не|обез)?жир[а-я]*|рацион[а-я]*|диет[а-я]*|питани[а-я]*|похуд[а-я]*|набор масс|набрать масс|сушк[а-я]*|протеин[а-я]*|креатин[а-я]*|добавк[а-я]*|витамин[а-я]*|минерал[а-я]*|(?:по)?завтрак[а-я]*|(?:по)?обед(?:а|у|ом|е|ы|ов|ать|ает|аем|ают|ал|ала|али)?(?![а-я])|(?:по)?ужин[а-я]*|перекус[а-я]*|съе(?:сть|ст|м|л|ла|ли|шь|дим|дите|дят)|пое(?:сть|ст|м|л|ла|ли|шь|дим|дите|дят)|ед(?:а|ы|е|ой|ою)(?![а-я])|(?:вкусн|полезн|люблю|обожаю|приготов|готовлю|хочу|можно|нельзя|какую|такую|эту|свою|мою|на|за|про|без|до|после)[а-я]* еду(?![а-я])|блюд[а-я]*|продукт(?:ы|ов|а|у|ом|е|ами|ах|ный|ные|ных|ная|ное|ную)?(?![а-я])|порци[а-я]*|аппетит[а-я]*|голод[а-я]*|метаболизм[а-я]*|калорийн[а-я]*|вод(?:а|ы|у|е|ой|ою)(?![а-я])|водн[а-я]*|водичк[а-я]*|(?:вы|по|про|за|до|пере|от|на|у)?пить(?![а-я])|питьев[а-я]*|напит(?:ок|ки|ков|ком|ке|ках|очек)(?![а-я])|жажд[а-я]*|омега[а-я]*|кальци(?:й|я|ю|ем|и)(?![а-я])|магни(?:й|я|ю|ем|и)(?![а-я])|цинк(?:а|у|ом|е)?(?![а-я])|прием пищи|приемы пищи|пищевар[а-я]*)/;
   var STRONG_NUTRITION_RE = /(?:^|[^а-я])(?:съе(?:сть|ст|м|л|ла|ли|шь|дим|дите|дят)|пое(?:сть|ст|м|л|ла|ли|шь|дим|дите|дят)|ед(?:а|ы|е|ой|ою)(?![а-я])|(?:вкусн|полезн|люблю|обожаю|приготов|готовлю|хочу|можно|нельзя|какую|такую|эту|свою|мою|на|за|про|без|до|после)[а-я]* еду(?![а-я])|блюд[а-я]*|продукт(?:ы|ов|а|у|ом|е|ами|ах|ный|ные|ных|ная|ное|ную)?(?![а-я])|порци[а-я]*|рацион[а-я]*|диет[а-я]*|питани[а-я]*|белк[а-я]*|белок(?![а-я])|калор[а-я]*|калорийн[а-я]*|кбжу|бжу|углевод[а-я]*|похуд[а-я]*|набрать масс|набор масс|сушк[а-я]*|протеин[а-я]*|креатин[а-я]*|добавк[а-я]*|витамин[а-я]*|минерал[а-я]*|(?:по)?завтрак[а-я]*|(?:по)?обед(?:а|у|ом|е|ы|ов|ать|ает|аем|ают|ал|ала|али)?(?![а-я])|(?:по)?ужин[а-я]*|перекус[а-я]*|вод(?:а|ы|у|е|ой|ою)(?![а-я])|(?:вы|по|про|за|до|пере|от|на|у)?пить(?![а-я])|питьев[а-я]*|напит(?:ок|ки|ков|ком|ке|ках|очек)(?![а-я])|жажд[а-я]*|аппетит[а-я]*|голод[а-я]*|метаболизм[а-я]*|омега[а-я]*|кальци(?:й|я|ю|ем|и)(?![а-я])|магни(?:й|я|ю|ем|и)(?![а-я])|цинк(?:а|у|ом|е)?(?![а-я])|прием пищи|приемы пищи|пищевар[а-я]*)/;
@@ -1358,7 +1369,7 @@
       '<input class="input" name="question" placeholder="Например: когда добавить вес в жиме?" maxlength="300" autocomplete="off">' +
       '<button type="submit" class="btn btn--primary btn--icon" aria-label="Спросить">' + U.icon('arrow-up', 19) + '</button>' +
       '</form>' +
-      '<p class="analyst-chat__scope">' + U.icon('info', 13) + ' Ассистент отвечает только на вопросы о тренировках и восстановлении; питание — в отдельной вкладке. В онлайн-режиме запрос и обезличенная статистика тренировок отправляются в сервис Pollinations; при сбое ответ берётся из локальной базы. Это не медицинская консультация.</p>' +
+      '<p class="analyst-chat__scope">' + U.icon('info', 13) + ' Ассистент отвечает только на вопросы о тренировках и восстановлении; питание — в отдельной вкладке. В онлайн-режиме запрос и обезличенная статистика тренировок отправляются в один из сервисов (AI Horde, GrexLabs или Pollinations); если онлайн-ответ не получен, отвечает локальная база. Это не медицинская консультация.</p>' +
       '</section>';
   }
 
@@ -1807,7 +1818,7 @@
 
   function capabilitiesAnswer() {
     var name = String(App.state.profile && App.state.profile.name || '').trim();
-    var mode = onlineEnabled() ? 'Когда есть интернет, я ищу ответ онлайн; если сети нет — отвечаю из локальной базы.' : 'Сейчас включён локальный режим: отвечаю из встроенной базы без интернета.';
+    var mode = onlineEnabled() ? 'Когда есть интернет, я ищу ответ через онлайн-сервисы (AI Horde, GrexLabs, Pollinations), а при сбое или без сети отвечаю из локальной базы.' : 'Сейчас включён локальный режим: отвечаю из встроенной базы без интернета.';
     return {
       text: 'Я ИИ-ассистент по тренировкам и восстановлению' + (name ? ', ' + name : '') + '. ' + mode + '\n\nПомогаю по двум темам:\n\n• Тренировки — упражнения, техника, подходы, повторы, отдых, сплит, прогрессия, суперсеты и разбор ваших весов.\n• Восстановление и организм — сон, энергия, крепатура, перетренированность, разгрузка; слежу за силовой динамикой, весом тела и самочувствием, показываю прогресс или регресс.\n\nМогу разобрать конкретное упражнение по вашей истории, подсказать, когда повысить вес, или оценить, как организм переносит нагрузку. Спросите, например: «Когда повышать вес в приседаниях?» или «Как моё восстановление?». Вопросы о калориях, БЖУ и продуктах — во вкладке «Питание».',
       chips: ['Когда повышать вес?', 'Сколько подходов делать?', 'Как построить неделю?'],
@@ -2007,42 +2018,115 @@
   }
 
   function onlineErrorNote(err) {
-    var msg = (err && err.message) || '';
-    if (msg === 'timeout') return 'Онлайн-ассистент не ответил вовремя. Это ответ из локальной базы — проверьте соединение и попробуйте ещё раз.';
-    if (err && (err.status === 402 || err.status === 429)) return 'Онлайн-ассистент временно ограничил частоту запросов. Это ответ из локальной базы — попробуйте ещё раз через минуту.';
-    return 'Не удалось получить онлайн-ответ. Это ответ из локальной базы — проверьте соединение и попробуйте ещё раз.';
+    var parts = (err && err.parts) || [err];
+    var allTimeout = parts.length > 0 && parts.every(function (e) { return e && (e.kind === 'timeout' || e.message === 'timeout'); });
+    if (allTimeout) return 'Онлайн-ассистент не ответил вовремя — показываю ответ из локальной базы. Попробуйте спросить ещё раз через минуту.';
+    var limited = parts.some(function (e) { return e && (e.status === 402 || e.status === 429 || e.kind === 'rate'); });
+    if (limited) return 'Онлайн-ассистент временно ограничил частоту запросов — показываю ответ из локальной базы. Попробуйте ещё раз чуть позже.';
+    return 'Онлайн-ассистент сейчас недоступен, поэтому отвечаю из локальной базы. Попробуйте ещё раз чуть позже — соединение и ваши данные в порядке.';
   }
 
-  function requestOnlineAnswer(question) {
-    var system = 'Ты — фитнес-ассистент приложения «Мой фитнес». Отвечай ТОЛЬКО на вопросы о силовых тренировках, упражнениях, программах, технике, суперсетах, восстановлении, сне и реакции организма на нагрузку (вес тела, сон, энергия, крепатура, силовая динамика). Питание, калории, БЖУ и продукты — вне твоей темы: на такой вопрос верни ровно одну фразу: «Вопросы о питании разбирает вкладка «Питание» — там калькулятор КБЖУ и дневник еды.» Если вопрос вне тренировок и восстановления, верни ровно одну фразу: «Я отвечаю только на вопросы о тренировках и восстановлении.» Не ставь медицинских диагнозов, при острой боли советуй обратиться к врачу. Пиши по-русски, кратко: 2–6 предложений или 3–5 пунктов. Без markdown-таблиц. Не выдумывай данные о пользователе. Учитывай только переданный обезличенный контекст тренировок и организма: если в нём есть вес, сон, энергия, крепатура или силовая динамика, оцени, что говорит о прогрессе, а что о регрессе. Не упоминай, что ты языковая модель, и не давай советов по лекарствам.\n\nОбезличенный контекст тренировок и организма:\n' + buildOnlineContext();
-    var payload = {
-      model: 'openai',
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: ctxClip(question, 300) }
-      ],
-      temperature: 0.4,
-      max_tokens: 420,
-      private: true
-    };
+  var ONLINE_REFUSAL_RE = /^(?:извините[,.!\s]*)?(?:я\s+)?(?:отвечаю только на вопросы о тренировках и восстановлении|могу (?:помочь|ответить) только (?:с|по) (?:вопросам|тренировк)|не могу (?:помочь|ответить)[^.]{0,50}тренировк)/i;
+  var ONLINE_NUTRITION_RE = /^вопросы о питании разбирает вкладка/i;
+
+  function stripTrailingRefusal(value) {
+    var t = String(value || '').trim();
+    var patterns = [
+      /\s+Я отвечаю только на во[а-яё]*…?\.?$/i,
+      /\s+Я отвечаю только на вопросы о тренировках и восстановлении\.?$/i
+    ];
+    patterns.forEach(function (re) {
+      var m = t.match(re);
+      if (m && t.length - m[0].length >= 40) t = t.slice(0, t.length - m[0].length).trim();
+    });
+    return t;
+  }
+
+  function normalizeProviderAnswer(raw) {
+    var text = String(raw || '')
+      .replace(/[\s\S]*?<\/think>/gi, ' ')
+      .replace(/^\s*(?:Ответ|Answer)\s*:\s*/i, '');
+    text = stripTrailingRefusal(text);
+    text = cleanAiText(text);
+    return stripTrailingRefusal(text);
+  }
+
+  function isUsableAnswer(text) {
+    if (!text || text.length < ONLINE_MIN_LEN) return false;
+    if (ONLINE_REFUSAL_RE.test(text) || ONLINE_NUTRITION_RE.test(text)) return false;
+    return (text.match(/[A-Za-zА-Яа-яЁё0-9]/g) || []).length >= 12;
+  }
+
+  function extractProviderContent(data) {
+    var choice = data && data.choices && data.choices[0];
+    var content = choice && ((choice.message && choice.message.content) || choice.text);
+    if (Array.isArray(content)) {
+      content = content.slice(0, 20).map(function (part) {
+        if (part && typeof part.text === 'string') return part.text;
+        return part && typeof part.content === 'string' ? part.content : '';
+      }).join(' ');
+    }
+    return typeof content === 'string' ? content : '';
+  }
+
+  function providerPayload(provider, messages) {
+    var payload = { model: provider.model, messages: messages, temperature: 0.4, max_tokens: 420 };
+    if (provider.legacy) payload.private = true;
+    return payload;
+  }
+
+  function buildOnlineMessages(question) {
+    var system = 'Ты — фитнес-ассистент приложения «Мой фитнес». Отвечай ТОЛЬКО на вопросы о силовых тренировках, упражнениях, программах, технике, суперсетах, восстановлении, сне и реакции организма на нагрузку (вес тела, сон, энергия, крепатура, силовая динамика). Питание, калории, БЖУ и продукты — вне твоей темы: на такой вопрос верни ровно одну фразу: «Вопросы о питании разбирает вкладка «Питание» — там калькулятор КБЖУ и дневник еды.» Если вопрос вне тренировок и восстановления, верни ровно одну фразу: «Я отвечаю только на вопросы о тренировках и восстановлении.» Не ставь медицинских диагнозов, при острой боли советуй обратиться к врачу. Пиши по-русски, кратко: 2–6 предложений или 3–5 пунктов. Без markdown-таблиц. Не выдумывай данные о пользователе. Учитывай только переданный обезличенный контекст тренировок и организма: если в нём есть вес, сон, энергия, крепатура или силовая динамика, оцени, что говорит о прогрессе, а что о регрессе. Не упоминай, что ты языковая модель, и не давай советов по лекарствам. На вопросы о тренировках и восстановлении всегда давай полезный ответ, не отказывайся от них.\n\nОбезличенный контекст тренировок и организма:\n' + buildOnlineContext();
+    return [
+      { role: 'system', content: system },
+      { role: 'user', content: ctxClip(question, 300) }
+    ];
+  }
+
+  function startProviderRequest(provider, messages) {
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = null;
-    var request;
-    try {
-      request = fetch(ONLINE_ENDPOINT, {
-        method: 'POST',
-        mode: 'cors',
-        credentials: 'omit',
-        cache: 'no-store',
-        redirect: 'error',
-        referrerPolicy: 'no-referrer',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: controller ? controller.signal : undefined
-      }).then(function (res) {
+    var finished = false;
+    function abort() {
+      clearTimeout(timer);
+      if (controller) { try { controller.abort(); } catch (e) { /* ignore */ } }
+    }
+    var promise = new Promise(function (resolve, reject) {
+      function finish(err, text) {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        if (err) reject(err); else resolve(text);
+      }
+      timer = setTimeout(function () {
+        var e = new Error('timeout');
+        e.kind = 'timeout';
+        e.provider = provider.id;
+        abort();
+        finish(e);
+      }, provider.timeout);
+      var request;
+      try {
+        request = fetch(provider.url, {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          cache: 'no-store',
+          redirect: 'error',
+          referrerPolicy: 'no-referrer',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(providerPayload(provider, messages)),
+          signal: controller ? controller.signal : undefined
+        });
+      } catch (e) {
+        finish(e);
+        return;
+      }
+      Promise.resolve(request).then(function (res) {
         if (!res.ok) {
-          var httpErr = new Error('HTTP ' + res.status);
+          var httpErr = new Error('HTTP ' + res.status + ' (' + provider.id + ')');
           httpErr.status = res.status;
+          httpErr.provider = provider.id;
           throw httpErr;
         }
         if (res.type && res.type !== 'cors' && res.type !== 'basic') throw new Error('bad response type');
@@ -2052,31 +2136,84 @@
       }).then(function (raw) {
         var data;
         try { data = JSON.parse(raw); } catch (e) { throw new Error('bad json'); }
-        var content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-        if (Array.isArray(content)) {
-          content = content.slice(0, 20).map(function (part) { return part && typeof part.text === 'string' ? part.text : ''; }).join(' ');
+        var text = normalizeProviderAnswer(extractProviderContent(data));
+        if (!isUsableAnswer(text)) {
+          var emptyErr = new Error('empty answer');
+          emptyErr.kind = 'empty';
+          emptyErr.provider = provider.id;
+          throw emptyErr;
         }
-        if (typeof content !== 'string') throw new Error('empty answer');
-        var text = cleanAiText(content);
-        if (!text) throw new Error('empty answer');
-        return text;
+        finish(null, text);
+      }).catch(function (err) {
+        if (err && !err.kind && (err.name === 'AbortError' || err.code === 20)) err.kind = 'abort';
+        finish(err || new Error('request failed'));
       });
-    } catch (e) {
-      request = Promise.reject(e);
-    }
-    var timeout = new Promise(function (resolve, reject) {
+    });
+    return { promise: promise, abort: abort, provider: provider };
+  }
+
+  function makeAggregateError(parts) {
+    var err = new Error('online unavailable');
+    err.parts = parts || [];
+    var kinds = err.parts.map(function (e) { return e && (e.kind || ''); });
+    err.kind = kinds.length && kinds.every(function (k) { return k === 'timeout'; }) ? 'timeout' : 'unavailable';
+    return err;
+  }
+
+  function runOnlineWave(providers, messages, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var tasks = providers.map(function (p) { return startProviderRequest(p, messages); });
+      var pending = tasks.length;
+      var errors = [];
+      var settled = false;
+      var timer = null;
+      function cleanup() {
+        clearTimeout(timer);
+        tasks.forEach(function (t) { t.abort(); });
+      }
+      function fail(err) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(err);
+      }
       timer = setTimeout(function () {
-        if (controller) { try { controller.abort(); } catch (e) { /* ignore */ } }
-        reject(new Error('timeout'));
-      }, ONLINE_TIMEOUT);
+        var e = new Error('timeout');
+        e.kind = 'timeout';
+        errors.push(e);
+        fail(makeAggregateError(errors));
+      }, timeoutMs);
+      tasks.forEach(function (task) {
+        task.promise.then(function (text) {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve({ text: text, provider: task.provider.id, label: task.provider.label });
+        }, function (err) {
+          if (settled) return;
+          errors.push(err || new Error('request failed'));
+          pending -= 1;
+          if (pending <= 0) fail(makeAggregateError(errors));
+        });
+      });
     });
-    return Promise.race([request, timeout]).then(function (text) {
-      clearTimeout(timer);
-      return text;
-    }, function (err) {
-      clearTimeout(timer);
-      throw err;
+  }
+
+  function requestOnlineAnswer(question) {
+    var messages = buildOnlineMessages(question);
+    var waves = [1, 2].map(function (n) {
+      return ONLINE_PROVIDERS.filter(function (p) { return p.wave === n; });
     });
+    var allErrors = [];
+    function runWave(i) {
+      if (i >= waves.length) return Promise.reject(makeAggregateError(allErrors));
+      return runOnlineWave(waves[i], messages, ONLINE_WAVE_TIMEOUT[i] || 12000).catch(function (err) {
+        if (err && err.parts) allErrors = allErrors.concat(err.parts);
+        else allErrors.push(err || new Error('request failed'));
+        return runWave(i + 1);
+      });
+    }
+    return runWave(0).then(function (result) { return result.text; });
   }
 
   function finishAnswer(result, extraText) {

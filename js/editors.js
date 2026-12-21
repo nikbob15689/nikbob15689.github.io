@@ -473,6 +473,7 @@
       draft.source = S.catalogByName(draft.name) && S.catalogByName(draft.name).image === draft.image ? 'site' : 'custom';
     }
     var suggestions = [];
+    var variationList = [];
     var saved = false;
     var initial = JSON.stringify(draft);
 
@@ -501,8 +502,14 @@
       if (draft.source === 'custom' && draft.image) {
         status = '<span class="photo-source"><span class="dot dot--accent"></span> Своё фото</span>';
       } else if (draft.image) {
-        status = '<span class="photo-source"><span class="dot dot--accent"></span> Фото с ' +
-          (match ? '<a href="' + esc(match.page) + '" target="_blank" rel="noopener noreferrer">' + esc(match.provider) + '</a>' : 'RepDB') + '</span>';
+        var prov = match ? esc(match.provider || 'RepDB') : 'RepDB';
+        if (match && /^https?:\/\//i.test(match.page || '')) {
+          prov = '<a href="' + esc(match.page) + '" target="_blank" rel="noopener noreferrer">' + prov + '</a>';
+          prov = 'Фото с ' + prov;
+        } else if (!match || /^https?:\/\//i.test(match.page || '')) {
+          prov = 'Фото с ' + prov;
+        }
+        status = '<span class="photo-source"><span class="dot dot--accent"></span> ' + prov + '</span>';
       } else if (draft.source === 'none') {
         status = '<span class="photo-source is-muted">Фото отключено</span>';
       } else if (match) {
@@ -551,6 +558,32 @@
       }).join('');
     }
 
+    function renderVariations() {
+      var box = layer.querySelector('#ex-variations');
+      if (!box) return;
+      var current = S.catalogByName(draft.name);
+      variationList = current ? S.variationsOf(current) : [];
+      if (!current || variationList.length < 2) {
+        variationList = [];
+        box.innerHTML = '';
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      box.innerHTML = '<div class="ex-variations__head">' + U.icon('repeat', 13) +
+          '<span>' + esc(S.familyTitle(current.family)) + ' · ' + variationList.length + ' ' +
+          S.plural(variationList.length, 'вариант', 'варианта', 'вариантов') + '</span></div>' +
+        '<p class="ex-variations__hint">Нажмите на вариант, чтобы заменить упражнение. Подходы, повторения, вес и заметка сохранятся.</p>' +
+        '<div class="ex-variations__list">' + variationList.map(function (cat, i) {
+          var active = cat.name === current.name;
+          return '<button type="button" class="variation-chip' + (active ? ' is-active' : '') + '" data-var-i="' + i + '"' +
+            (active ? ' aria-current="true"' : '') + '>' +
+            App.thumb(cat.image, cat.name, 'thumb--xxs') +
+            '<span class="variation-chip__text">' + esc(cat.name) + '</span>' +
+            (active ? U.icon('check', 12) : '') + '</button>';
+        }).join('') + '</div>';
+    }
+
     function updateHint() {
       var hint = layer.querySelector('#ex-hint');
       if (!hint) return;
@@ -595,6 +628,7 @@
         '<div class="suggestions" id="ex-suggestions" hidden></div>' +
         '</div>' +
         '<div class="photo-block" id="ex-photo">' + photoHtml() + '</div>' +
+        '<div class="ex-variations" id="ex-variations" hidden></div>' +
         '<button type="button" class="btn btn--soft btn--wide" data-ex="catalog">' + U.icon('search', 16) + ' Выбрать из базы · ' + catCount + '</button>' +
         '<div class="param-grid">' +
         '<div class="field"><span class="field-label">Подходы</span><div class="stepper">' +
@@ -609,7 +643,7 @@
         '<input class="input" id="ex-weight" inputmode="decimal" maxlength="10" placeholder="Например, 40" value="' + esc(draft.weight) + '"></div>' +
         '<div class="field"><label for="ex-note">Заметка <span class="label-optional">необязательно</span></label>' +
         '<textarea class="input textarea" id="ex-note" rows="2" maxlength="180" placeholder="Темп, наклон, техника…">' + esc(draft.note) + '</textarea></div>' +
-        '<div class="exercise-source-note">' + U.icon('info', 14) + '<span>Иллюстрации берутся из базы RepDB и сохраняются в приложении. Можно загрузить своё фото.</span></div>' +
+        '<div class="exercise-source-note">' + U.icon('info', 14) + '<span>Иллюстрации берутся из базы RepDB и сохраняются в приложении. Можно загрузить своё фото или выбрать вариацию упражнения.</span></div>' +
         '</div>' +
         '<input type="file" id="ex-file" accept="image/*" hidden>';
     }
@@ -622,6 +656,7 @@
     });
     updateHint();
     renderSuggestions();
+    renderVariations();
 
     layer.addEventListener('input', function (ev) {
       var t = ev.target;
@@ -631,6 +666,7 @@
         var changed = autoPhoto();
         updateHint();
         renderSuggestions();
+        renderVariations();
         if (changed) renderPhoto();
       } else if (t.id === 'ex-reps') {
         draft.reps = t.value;
@@ -643,6 +679,25 @@
 
     layer.addEventListener('click', function (ev) {
       var t = ev.target;
+      var variant = t.closest('[data-var-i]');
+      if (variant) {
+        var catVar = variationList[Number(variant.getAttribute('data-var-i'))];
+        var curCat = S.catalogByName(draft.name);
+        if (catVar && (!curCat || catVar.name !== curCat.name)) {
+          draft.name = catVar.name;
+          draft.image = catVar.image;
+          draft.source = 'site';
+          var varInput = layer.querySelector('#ex-name');
+          if (varInput) varInput.value = catVar.name;
+          renderPhoto();
+          updateHint();
+          renderSuggestions();
+          renderVariations();
+          var varBox = layer.querySelector('#ex-variations');
+          if (varBox && varBox.scrollIntoView) { try { varBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* ignore */ } }
+        }
+        return;
+      }
       var sugg = t.closest('[data-sugg]');
       if (sugg) {
         var cat = suggestions[Number(sugg.getAttribute('data-sugg'))];
@@ -655,6 +710,7 @@
           renderPhoto();
           updateHint();
           renderSuggestions();
+          renderVariations();
           var reps = layer.querySelector('#ex-reps');
           if (reps) reps.focus();
         }
@@ -761,6 +817,7 @@
           renderPhoto();
           updateHint();
           renderSuggestions();
+          renderVariations();
         }
       });
     }
@@ -773,13 +830,14 @@
   App.openCatalogPicker = function (opts) {
     opts = opts || {};
     var state = { q: '', group: '', results: [] };
+    var schemaCount = S.CATALOG.filter(function (e) { return !e.page; }).length;
 
     var layer = U.openSheet({
       full: true,
       className: 'sheet--catalog',
       kicker: 'База упражнений',
       title: 'Выберите упражнение',
-      subtitle: S.CATALOG.length + ' упражнений с иллюстрациями RepDB',
+      subtitle: S.CATALOG.length + ' упражнений с иллюстрациями',
       content: '<div class="catalog-tools">' +
         '<div class="search-box">' + U.icon('search', 18) + '<input id="cat-search" placeholder="Поиск по названию" autocomplete="off"></div>' +
         '<div class="chip-row" id="cat-groups">' +
@@ -792,7 +850,8 @@
         '<div class="catalog-count" id="cat-count"></div>' +
         '<div class="catalog-list" id="cat-list"></div>' +
         '<div class="source-note source-note--quiet">' + U.icon('link', 14) +
-        '<span>Exercise data by <a href="https://repdb.co/exercises/" target="_blank" rel="noopener noreferrer">RepDB (repdb.co)</a></span></div>'
+        '<span>Exercise data by <a href="https://repdb.co/exercises/" target="_blank" rel="noopener noreferrer">RepDB (repdb.co)</a>' +
+        (schemaCount ? ' · ' + schemaCount + ' ' + S.plural(schemaCount, 'авторская схема', 'авторские схемы', 'авторских схем') + ' — FitApp' : '') + '</span></div>'
     });
 
     var listEl = layer.querySelector('#cat-list');
@@ -807,9 +866,11 @@
         return;
       }
       listEl.innerHTML = state.results.map(function (cat, i) {
+        var vars = S.variationsOf(cat.name);
+        var sub = cat.group + (vars.length > 1 ? ' · ' + vars.length + ' ' + S.plural(vars.length, 'вариант', 'варианта', 'вариантов') : '');
         return '<button type="button" class="catalog-row" data-cat-i="' + i + '">' +
           App.thumb(cat.image, cat.name, 'thumb--sm') +
-          '<span class="catalog-row__text"><strong>' + esc(cat.name) + '</strong><small>' + esc(cat.group) + '</small></span>' +
+          '<span class="catalog-row__text"><strong>' + esc(cat.name) + '</strong><small>' + esc(sub) + '</small></span>' +
           U.icon('plus', 18) +
           '</button>';
       }).join('');

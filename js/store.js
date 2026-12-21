@@ -45,7 +45,16 @@
     'тяга к поясу': 'Горизонтальная тяга в блочном тренажере',
     'махи в стороны': 'Разведение гантелей стоя',
     'разводка': 'Разведение гантелей лежа',
-    'молот': 'Молоток'
+    'молот': 'Молоток',
+    'гиперэкстензия': 'Гиперэкстензия (разгибание спины)',
+    'гиперэкстензия на спину': 'Гиперэкстензия (разгибание спины)',
+    'гиперэкстензия на ягодицы': 'Гиперэкстензия на ягодицы и бицепс бедра',
+    'гиперэкстензия на ноги': 'Гиперэкстензия на ягодицы и бицепс бедра',
+    'супермен': '«Супермен» (гиперэкстензия лёжа)',
+    'ягодичный мост': 'Ягодичный мост',
+    'хип траст': 'Хип-траст со штангой',
+    'нордические сгибания': 'Нордические сгибания ног',
+    'подъем на носки': 'Подъём на носки'
   };
 
   function clone(v) {
@@ -227,6 +236,8 @@
     return (2 * hits) / (A.length + B.length);
   }
 
+  var FAMILY_TITLES = (typeof window !== 'undefined' && window.EXERCISE_FAMILY_TITLES) || {};
+
   var CATALOG = (window.EXERCISE_CATALOG || []).map(function (e) {
     return {
       id: String(e.image || e.name).replace(/^.*\//, '').replace(/\.[a-z0-9]+$/i, ''),
@@ -234,8 +245,9 @@
       group: e.group,
       image: e.image,
       origin: e.origin || '',
-      page: e.page || 'https://repdb.co/exercises/',
+      page: e.page || '',
       provider: e.provider || 'RepDB',
+      family: e.family || '',
       norm: normalize(e.name)
     };
   });
@@ -250,6 +262,28 @@
     var alias = ALIASES[n];
     if (alias) return CATALOG_BY_NORM[normalize(alias)] || null;
     return null;
+  }
+
+  /* Вариации упражнения: все записи каталога из того же семейства (исходное — первым). */
+  function variationsOf(value) {
+    var entry = value && typeof value === 'object' ? catalogByName(value.name) : catalogByName(value);
+    if (!entry) return [];
+    if (!entry.family) return [entry];
+    var groupOrder = {};
+    GROUPS.forEach(function (g, i) { groupOrder[g] = i; });
+    return CATALOG.filter(function (e) { return e.family === entry.family; })
+      .sort(function (a, b) {
+        if (a.name === entry.name) return -1;
+        if (b.name === entry.name) return 1;
+        var ga = groupOrder[a.group] == null ? 99 : groupOrder[a.group];
+        var gb = groupOrder[b.group] == null ? 99 : groupOrder[b.group];
+        return ga - gb || a.name.localeCompare(b.name, 'ru');
+      });
+  }
+
+  function familyTitle(family) {
+    if (!family) return '';
+    return FAMILY_TITLES[family] || 'Вариации упражнения';
   }
 
   function scoreExercise(q, ex) {
@@ -273,6 +307,7 @@
 
   function searchCatalog(query, group) {
     var q = normalize(query);
+    var groupQuery = GROUPS.filter(function (g) { return normalize(g) === q; })[0] || '';
     var list = CATALOG.filter(function (e) { return !group || e.group === group; });
     if (!q) {
       return list.slice().sort(function (a, b) {
@@ -280,6 +315,11 @@
         var gb = GROUPS.indexOf(b.group);
         return ga === gb ? a.name.localeCompare(b.name, 'ru') : ga - gb;
       });
+    }
+    if (groupQuery) {
+      return list.filter(function (e) { return e.group === groupQuery; })
+        .sort(function (a, b) { return a.name.localeCompare(b.name, 'ru'); })
+        .slice(0, 24);
     }
     return list
       .map(function (e) { return { e: e, s: scoreExercise(q, e) }; })
@@ -1092,7 +1132,10 @@
     GROUPS: GROUPS,
     LIFTS: LIFTS,
     CATALOG: CATALOG,
+    FAMILY_TITLES: FAMILY_TITLES,
     catalogByName: catalogByName,
+    variationsOf: variationsOf,
+    familyTitle: familyTitle,
     searchCatalog: searchCatalog,
     normalize: normalize,
     uid: uid,

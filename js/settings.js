@@ -148,7 +148,7 @@
           '<span><strong>О приложении и иллюстрациях</strong><small>Источник упражнений и версия</small></span>' +
           U.icon('chevron-right', 17) +
           '</button>' +
-          '<p class="settings-version">Мой фитнес · версия 2.3.1 · онлайн-ассистент</p>' +
+          '<p class="settings-version">Мой фитнес · версия 2.4.0 · онлайн-ассистент</p>' +
           '</div>'
       });
     }
@@ -363,14 +363,15 @@
       title: 'Мой фитнес',
       content:
         '<div class="about-hero">' + U.icon('dumbbell', 30) + '<div><strong>Планировщик тренировок</strong><span>Недели, суперсеты, проходки и питание</span></div></div>' +
-        '<p class="about-text">Приложение помогает вести собственный план: выбирайте дни недели, составляйте тренировки с суперсетами, записывайте повторы в каждом подходе, следите за прогрессом и проходками в жиме, приседе и тяге. ИИ-ассистент отвечает на вопросы о тренировках и восстановлении: при наличии сети — онлайн, при сбое — из локальной базы. Он следит за организмом: силовой динамикой, весом тела, сном, энергией и крепатурой. Питание, КБЖУ и дневник еды — в отдельной вкладке «Питание».</p>' +
+        '<p class="about-text">Приложение помогает вести собственный план: выбирайте дни недели, составляйте тренировки с суперсетами, записывайте повторы в каждом подходе, следите за прогрессом и проходками в жиме, приседе и тяге. В базе 345 иллюстраций упражнений с вариациями: если у упражнения есть варианты, их можно переключать прямо в редакторе. ИИ-ассистент отвечает на вопросы о тренировках и восстановлении: при наличии сети — онлайн через AI Horde, GrexLabs или Pollinations, при сбое — из локальной базы. Он следит за организмом: силовой динамикой, весом тела, сном, энергией и крепатурой. Питание, КБЖУ и дневник еды — в отдельной вкладке «Питание».</p>' +
         '<div class="about-row"><span>Иллюстрации упражнений</span><a href="https://repdb.co/exercises/" target="_blank" rel="noopener noreferrer">Exercise data by RepDB (repdb.co) ↗</a></div>' +
-        '<div class="about-row"><span>ИИ-ассистент</span><strong>онлайн + локальная база</strong></div>' +
+        '<div class="about-row"><span>Схемы FitApp</span><strong>4 варианта гиперэкстензии</strong></div>' +
+        '<div class="about-row"><span>ИИ-ассистент</span><strong>3 сервиса + локальная база</strong></div>' +
         '<div class="about-row"><span>Трекинг организма</span><strong>вес, сон, энергия, крепатура</strong></div>' +
         '<div class="about-row"><span>Темы</span><strong>светлая и тёмная</strong></div>' +
-        '<div class="about-row"><span>Версия</span><strong>2.3.1</strong></div>' +
+        '<div class="about-row"><span>Версия</span><strong>2.4.0</strong></div>' +
         '<div class="about-row"><span>Хранение данных</span><strong>локально</strong></div>' +
-        '<p class="about-legal">Иллюстрации упражнений — Exercise data by RepDB (<a href="https://repdb.co" target="_blank" rel="noopener noreferrer">repdb.co</a>), используются по лицензии RepDB Free Tier. Приложение не связано с этим сайтом.</p>',
+        '<p class="about-legal">Иллюстрации упражнений — Exercise data by RepDB (<a href="https://repdb.co" target="_blank" rel="noopener noreferrer">repdb.co</a>), используются по лицензии RepDB Free Tier; 4 авторские схемы — FitApp. Приложение не связано с RepDB.</p>',
       footer: '<button type="button" class="btn btn--ghost btn--wide" data-sheet-close>Закрыть</button>'
     });
   }
