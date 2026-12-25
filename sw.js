@@ -1,7 +1,7 @@
 /* Service worker: офлайн-кэш приложения и фотографий */
 importScripts('./data/catalog.js');
 
-const VERSION = 'fit-app-v2.4.0';
+const VERSION = 'fit-app-v2.4.1';
 const CORE = [
   './',
   './index.html',

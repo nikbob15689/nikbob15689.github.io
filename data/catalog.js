@@ -1,4 +1,4 @@
-/* База упражнений и иллюстрации: Exercise data by RepDB (https://repdb.co); вариации — FitApp 2.4.0 */
+/* База упражнений и иллюстрации: Exercise data by RepDB (https://repdb.co); вариации — FitApp 2.4.1 */
 (function (root) {
   root.EXERCISE_FAMILY_TITLES = {
   "abduction": "Отведение ног",
@@ -3149,40 +3149,40 @@
     "family": "plank"
   },
   {
-    "name": "Гиперэкстензия на ягодицы и бицепс бедра",
+    "name": "Ягодичный мост на фитболе",
     "group": "Ноги",
-    "image": "images/exercises/giperekstenzija-na-jagodicy.jpg",
-    "origin": "",
-    "page": "",
-    "provider": "Схема FitApp",
-    "family": "hyperextension"
+    "image": "images/exercises/v-stability-ball-hip-bridge.jpg",
+    "origin": "https://huggingface.co/datasets/RepDB/exercise-dataset/resolve/main/images/flat/stability-ball-hip-bridge-peak.webp",
+    "page": "https://repdb.co/exercises/",
+    "provider": "RepDB",
+    "family": "glute-bridge"
   },
   {
-    "name": "Гиперэкстензия на одной ноге",
+    "name": "Ягодичный мост на полусфере BOSU",
     "group": "Ноги",
-    "image": "images/exercises/giperekstenzija-na-odnoj-noge.jpg",
-    "origin": "",
-    "page": "",
-    "provider": "Схема FitApp",
-    "family": "hyperextension"
+    "image": "images/exercises/v-balance-dome-glute-bridge.jpg",
+    "origin": "https://huggingface.co/datasets/RepDB/exercise-dataset/resolve/main/images/flat/balance-dome-glute-bridge-peak.webp",
+    "page": "https://repdb.co/exercises/",
+    "provider": "RepDB",
+    "family": "glute-bridge"
   },
   {
-    "name": "Обратная гиперэкстензия",
+    "name": "Сгибание ног с резиновой петлёй стоя",
     "group": "Ноги",
-    "image": "images/exercises/obratnaja-giperekstenzija.jpg",
-    "origin": "",
-    "page": "",
-    "provider": "Схема FitApp",
-    "family": "hyperextension"
+    "image": "images/exercises/v-banded-standing-curl.jpg",
+    "origin": "https://huggingface.co/datasets/RepDB/exercise-dataset/resolve/main/images/flat/banded-standing-curl-peak.webp",
+    "page": "https://repdb.co/exercises/",
+    "provider": "RepDB",
+    "family": "leg-curl"
   },
   {
-    "name": "Гиперэкстензия с блином",
-    "group": "Спина",
-    "image": "images/exercises/giperekstenzija-s-blinom.jpg",
-    "origin": "",
-    "page": "",
-    "provider": "Схема FitApp",
-    "family": "hyperextension"
+    "name": "Отведение ноги лёжа на боку",
+    "group": "Ноги",
+    "image": "images/exercises/v-side-lying-hip-abduction.jpg",
+    "origin": "https://huggingface.co/datasets/RepDB/exercise-dataset/resolve/main/images/flat/side-lying-hip-abduction-peak.webp",
+    "page": "https://repdb.co/exercises/",
+    "provider": "RepDB",
+    "family": "abduction"
   }
 ];
 })(typeof self !== 'undefined' ? self : this);
