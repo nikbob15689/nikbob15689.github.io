@@ -7,8 +7,8 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file:; font-src 'self' file:; connect-src 'none'; media-src 'none'; manifest-src 'self'; worker-src 'none'; frame-src 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Установить «Мой фитнес» 2.4.1 — Android APK и iPhone/iPad (PWA)</title>
-<meta name="description" content="Установка «Мой фитнес» 2.4.1: APK для Android и PWA для iPhone/iPad. 345 упражнений с вариациями и иллюстрациями RepDB, онбординг, трекинг организма, мифы, питание, проходки и ИИ-ассистент.">
+<title>Установить «Мой фитнес» 2.5.0 — Android APK и iPhone/iPad (PWA)</title>
+<meta name="description" content="Установка «Мой фитнес» 2.5.0: APK для Android с автосохранением данных на устройстве и PWA для iPhone/iPad. 345 упражнений с вариациями и иллюстрациями RepDB, онбординг, трекинг организма, мифы, питание, проходки и ИИ-ассистент.">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="stylesheet" href="css/fonts.css">
 <style>
@@ -109,6 +109,7 @@
   .features span:nth-child(4) { color: #C2410C; background: #FFEDE5; }
   .features span:nth-child(5) { color: #166534; background: #E3F6E9; }
   .features span:nth-child(6) { color: #475569; background: #EEF2F7; }
+  .features span:nth-child(7) { color: #5B2BEA; background: #F0EAFF; }
   .platforms {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -328,7 +329,7 @@
     <header class="hero">
       <div class="logo"><img src="icons/icon-192.png" alt="Мой фитнес" width="74" height="74"></div>
       <div>
-        <p class="kicker">Android APK + iPhone/iPad PWA · 2.4.1</p>
+        <p class="kicker">Android APK + iPhone/iPad PWA · 2.5.0</p>
         <h1>Мой фитнес</h1>
       </div>
     </header>
@@ -338,9 +339,10 @@
     <div class="features">
       <span>Онбординг с именем</span>
       <span>Трекинг организма</span>
-      <span>Мифы о спорте и питании</span>
+      <span>Автосохранение в Android</span>
       <span>Суперсеты и проходки</span>
       <span>345 упражнений и вариации</span>
+      <span>Мифы о спорте и питании</span>
       <span>Светлая и тёмная тема</span>
     </div>
 
@@ -352,15 +354,15 @@
           </span>
           <h2 id="androidTitle">Android</h2>
         </div>
-        <p class="platform__meta">APK · Android 7.0 и новее · интернет только для ассистента</p>
-        <a class="btn" href="Moy-Fitness-2.4.1.apk" download="Moy-Fitness-2.4.1.apk">
-          Скачать APK <small>2.4.1 · ≈2,8 МБ</small>
+        <p class="platform__meta">APK · Android 7.0 и новее · автосохранение в «Загрузки/MoyFitness»</p>
+        <a class="btn" href="Moy-Fitness-2.5.0.apk" download="Moy-Fitness-2.5.0.apk">
+          Скачать APK <small>2.5.0 · ≈2,8 МБ</small>
         </a>
         <ol class="steps">
-          <li>Скачайте APK 2.4.1 на телефон.</li>
-          <li>Если уже стоит «Мой фитнес» 2.4.0 или 2.3.1 — установите APK поверх: подпись та же, планы, история и настройки сохранятся.</li>
-          <li>Если стоит 1.0–2.3.0 (другая подпись) — сначала откройте старую версию → <b>Настройки → Скачать резервную копию</b>, затем удалите её, откройте APK 2.4.1 в «Загрузках» и разрешите установку из этого источника.</li>
-          <li>Запустите 2.4.1. После перехода с 1.0–2.3.0 откройте <b>Настройки → Импортировать резервную копию</b> — планы, история, питание и настройки вернутся.</li>
+          <li>Скачайте APK 2.5.0 на телефон.</li>
+          <li>Если уже стоит «Мой фитнес» 2.4.1, 2.4.0 или 2.3.1 — установите APK поверх: подпись та же, планы, история, питание и настройки сохранятся, а 2.5.0 сама сохранит копию в «Загрузки/MoyFitness».</li>
+          <li>Если стоит 1.0–2.3.0 (другая подпись) — сначала откройте старую версию → <b>Настройки → Скачать резервную копию</b>, затем удалите её, откройте APK 2.5.0 в «Загрузках» и разрешите установку из этого источника.</li>
+          <li>Запустите 2.5.0. После перехода с 1.0–2.3.0 откройте <b>Настройки → Импортировать резервную копию</b> — планы, история, питание и настройки вернутся. Если приложение переустановили и данные не на месте, откройте <b>Настройки → Автосохранение на устройстве → Восстановить из папки</b> и выберите «Загрузки/MoyFitness».</li>
         </ol>
       </section>
 
@@ -393,18 +395,17 @@
       </div>
     </div>
 
-    <h2 class="section-title">Что нового в 2.4.1</h2>
+    <h2 class="section-title">Что нового в 2.5.0</h2>
     <ul class="news">
-      <li><b>Иллюстрации в едином стиле RepDB.</b> Четыре авторские схемы FitApp для гиперэкстензии убраны. Вместо них в базу добавлены четыре упражнения с иллюстрациями RepDB: ягодичный мост на фитболе, ягодичный мост на полусфере BOSU, сгибание ног с резиновой петлёй стоя и отведение ноги лёжа на боку. Все 345 иллюстраций — Exercise data by RepDB.</li>
-      <li><b>База упражнений — 345.</b> Группы: грудь — 36, спина — 63, ноги — 105, руки — 54, плечи — 45, пресс — 42. 76 семейств-вариаций: у гиперэкстензии 3 варианта (разгибание спины, «Супермен», в тренажёре), у ягодичного моста — 6, у сгибаний ног — 7, у отведения ног — 3.</li>
-      <li><b>Вариации и поиск.</b> В редакторе тренировки под упражнением появляются чипсы других вариантов — переключение меняет название и иллюстрацию одним нажатием. Запрос вроде «гиперэкстензия», «ягодичный мост» или «подъём на носки» находит все упражнения группы; в каталоге видно число вариаций.</li>
-      <li><b>Надёжный ИИ-ассистент.</b> Онлайн-ответы идут через цепочку из трёх сервисов (AI Horde → GrexLabs → Pollinations) в две волны с таймаутами; если все недоступны, ассистент мягко отвечает из локальной базы вместо ошибки «Не удалось получить онлайн-ответ».</li>
-      <li><b>Всё прежнее на месте:</b> суперсеты, проходки и e1RM, питание и КБЖУ, трекинг организма, онбординг, светлая и тёмная темы, офлайн-работа.</li>
+      <li><b>Автосохранение на телефоне.</b> После каждого изменения (с задержкой 0,35 с, а также при сворачивании приложения) копия сама пишется в <code>Загрузки/MoyFitness/MoyFitness-backup.json</code> и во внутренний снимок для системного резервного копирования Android (<code>allowBackup="true"</code>). На Android 7–9 нужен одноразовый запрос разрешения на запись в «Загрузки».</li>
+      <li><b>Автовосстановление после обновления или переустановки.</b> Если в приложении ещё нет данных, 2.5.0 сама подхватывает последнюю копию (внутренний снимок или файл в «Загрузках»). Если файл недоступен, в настройках есть <b>«Восстановить из папки»</b> — выберите «Загрузки/MoyFitness», и приложение покажет, что в копии, прежде чем заменить данные. Данные, уже открытые в приложении, всегда в приоритете.</li>
+      <li><b>Только на этом устройстве.</b> У каждого телефона своя копия и свои настройки; в облако ничего не отправляется. «Очистить все данные» удаляет и автосохранение.</li>
+      <li><b>Всё прежнее на месте:</b> 345 упражнений с вариациями и иллюстрациями RepDB, суперсеты, проходки и e1RM, питание и КБЖУ, трекинг организма, онбординг, светлая и тёмная темы, офлайн-работа.</li>
     </ul>
 
     <div class="note">
-      <strong>Важно: подпись 2.4.1 и перенос данных</strong>
-      APK 2.4.1 подписана <b>тем же ключом</b>, что и 2.4.0/2.3.1, поэтому ставится поверх 2.4.0 и 2.3.1 с сохранением планов, истории, питания и настроек. На версии 1.0–2.3.0 она, как и 2.3.1, не устанавливается поверх (другой ключ): в старой версии откройте <b>Настройки → Скачать резервную копию</b>, удалите её, установите 2.4.1 и импортируйте файл в настройках. Старые APK <a href="Moy-Fitness-2.4.0.apk" download>2.4.0</a>, <a href="Moy-Fitness-2.3.1.apk" download>2.3.1</a> и <a href="Moy-Fitness-2.3.0.apk" download>2.3.0</a> остаются доступны. В PWA обновление подтягивается service worker’ом; ключ <code>fitapp.v1</code> и данные остаются на устройстве.
+      <strong>Важно: подпись 2.5.0 и перенос данных</strong>
+      APK 2.5.0 подписана <b>тем же ключом</b>, что и 2.4.1/2.4.0/2.3.1, поэтому ставится поверх 2.4.1, 2.4.0 и 2.3.1 с сохранением планов, истории, питания и настроек. На версии 1.0–2.3.0 она, как и 2.3.1, не устанавливается поверх (другой ключ): в старой версии откройте <b>Настройки → Скачать резервную копию</b>, удалите её, установите 2.5.0 и импортируйте файл в настройках — или позвольте автосохранению подхватить копию после переустановки. Старые APK <a href="Moy-Fitness-2.4.1.apk" download>2.4.1</a>, <a href="Moy-Fitness-2.4.0.apk" download>2.4.0</a>, <a href="Moy-Fitness-2.3.1.apk" download>2.3.1</a> и <a href="Moy-Fitness-2.3.0.apk" download>2.3.0</a> остаются доступны. В PWA обновление подтягивается service worker’ом; ключ <code>fitapp.v1</code> и данные остаются на устройстве.
     </div>
 
     <div class="note note--ios">
@@ -415,19 +416,20 @@
     <details class="tech">
       <summary>Технические детали Android-сборки</summary>
       <dl>
-        <dt>Файл</dt><dd><code>Moy-Fitness-2.4.1.apk</code></dd>
-        <dt>Размер</dt><dd>2 901 911 байт (≈2,8 МБ)</dd>
-        <dt>Версия</dt><dd><code>versionCode 10</code> · <code>versionName 2.4.1</code></dd>
+        <dt>Файл</dt><dd><code>Moy-Fitness-2.5.0.apk</code></dd>
+        <dt>Размер</dt><dd>2 918 369 байт (≈2,8 МБ)</dd>
+        <dt>Версия</dt><dd><code>versionCode 11</code> · <code>versionName 2.5.0</code></dd>
         <dt>Платформа</dt><dd>Android 7.0+ (minSdk 24, targetSdk 36)</dd>
-        <dt>SHA-256</dt><dd><code>618dcf50744128af12f134e869cab4bf7d00a72c5b1a5c4b33dae2a57e1207b6</code></dd>
-        <dt>Подпись</dt><dd>тот же ключ, что у 2.4.0 и 2.3.1 (RSA 2048), SHA-256 сертификата <code>668e29de72c5b4e2e5d15e8d73d84f778a1bebbbdbec727984bf5a360e55ef49</code>; ставится поверх 2.4.0/2.3.1, несовместима с 1.0–2.3.0</dd>
-        <dt>Предыдущая</dt><dd><code>Moy-Fitness-2.4.0.apk</code> (versionCode 9, та же подпись)</dd>
-        <dt>Старые</dt><dd><code>Moy-Fitness-2.3.1.apk</code> (versionCode 8, та же подпись) · <code>Moy-Fitness-2.3.0.apk</code> (versionCode 7, прежняя подпись)</dd>
+        <dt>SHA-256</dt><dd><code>d71135614c120560cb654bc1138a1236e4c057aec4ff7d9f65396a174f5fcf5f</code></dd>
+        <dt>Подпись</dt><dd>тот же ключ, что у 2.4.1, 2.4.0 и 2.3.1 (RSA 2048), SHA-256 сертификата <code>668e29de72c5b4e2e5d15e8d73d84f778a1bebbbdbec727984bf5a360e55ef49</code>; ставится поверх 2.4.1/2.4.0/2.3.1, несовместима с 1.0–2.3.0</dd>
+        <dt>Автосохранение</dt><dd><code>Загрузки/MoyFitness/MoyFitness-backup.json</code> + внутренний снимок (<code>allowBackup="true"</code>); на Android 7–9 — с разрешением на запись</dd>
+        <dt>Предыдущая</dt><dd><code>Moy-Fitness-2.4.1.apk</code> (versionCode 10, та же подпись)</dd>
+        <dt>Старые</dt><dd><code>Moy-Fitness-2.4.0.apk</code> (versionCode 9, та же подпись) · <code>Moy-Fitness-2.3.1.apk</code> (versionCode 8, та же подпись) · <code>Moy-Fitness-2.3.0.apk</code> (versionCode 7, прежняя подпись)</dd>
       </dl>
     </details>
 
     <div class="links">
-      <p><a href="index.html">Открыть приложение</a> · <a href="Moy-Fitness-2.4.1.apk" download>Скачать APK 2.4.1 напрямую</a> · <a href="Moy-Fitness-2.4.0.apk" download>APK 2.4.0</a> · <a href="Moy-Fitness-2.3.1.apk" download>APK 2.3.1</a> · <a href="Moy-Fitness-2.3.0.apk" download>APK 2.3.0 (прежняя подпись)</a></p>
+      <p><a href="index.html">Открыть приложение</a> · <a href="Moy-Fitness-2.5.0.apk" download>Скачать APK 2.5.0 напрямую</a> · <a href="Moy-Fitness-2.4.1.apk" download>APK 2.4.1</a> · <a href="Moy-Fitness-2.4.0.apk" download>APK 2.4.0</a> · <a href="Moy-Fitness-2.3.1.apk" download>APK 2.3.1</a> · <a href="Moy-Fitness-2.3.0.apk" download>APK 2.3.0 (прежняя подпись)</a></p>
       <p>Иллюстрации упражнений — Exercise data by <a href="https://repdb.co/exercises/" target="_blank" rel="noopener noreferrer">RepDB (repdb.co)</a>. Все 345 иллюстраций — RepDB. Приложение не связано с RepDB.</p>
       <p id="urlLine"></p>
     </div>

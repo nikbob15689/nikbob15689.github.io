@@ -30,11 +30,105 @@
       '</button>';
   }
 
+  /* Применение импортированной или восстановленной из папки копии. */
+  function applyImportedState(imported) {
+    App.state = imported;
+    S.save(App.state);
+    App.ui.selectedDate = S.todayKey();
+    App.ui.tab = 'week';
+    App.ui.logLimit = 12;
+    App.ui.expandedLogs = [];
+    App.ui.logTab = 'sessions';
+    App.ui.analystTab = 'overview';
+    App.ui.analystChat = [];
+    App.ui.analystCtx = { topicId: null, exercise: null, lastQuestion: '' };
+    App.ui.analystTyping = false;
+    U.closeAllSheets(true);
+    App.updateBrand();
+    App.renderAll();
+  }
+
+  function backupSourceLabel(source) {
+    if (source === 'saf') return 'выбранная папка';
+    if (source === 'mediastore') return 'Загрузки (Android)';
+    if (source === 'file') return 'Загрузки';
+    if (source === 'internal') return 'внутренняя память';
+    return '';
+  }
+
+  function autoBackupHtml() {
+    var ab = App.AutoBackup;
+    if (!ab || !ab.isNative()) {
+      return '<div class="autobackup-card">' +
+        '<p class="autobackup-note">' + U.icon('info', 15) + '<span>В приложении для Android копия автоматически сохраняется в папку <b>Загрузки/MoyFitness</b> и возвращается после обновления или переустановки. В браузере и на iOS сохраняйте резервную копию кнопкой ниже.</span></p>' +
+        '</div>';
+    }
+    var st = ab.status();
+    var stateClass = 'is-idle';
+    var stateTitle = 'Автосохранение включено';
+    var stateText = 'Первая копия появится после сохранения';
+    if (st.error) {
+      stateClass = 'is-error';
+      stateTitle = 'Не удалось сохранить копию';
+      stateText = st.error;
+    } else if (st.needPermission) {
+      stateClass = 'is-warn';
+      stateTitle = 'Нужно разрешение';
+      stateText = 'На Android 7–9 разрешите запись в «Загрузки» — копия появится в папке.';
+    } else if (st.savedAt) {
+      stateClass = 'is-ok';
+      stateTitle = 'Копия сохранена';
+      stateText = ab.formatWhen(st.savedAt) + (st.pending ? ' · сохраняется…' : '');
+    } else if (st.internalExists) {
+      stateClass = 'is-ok';
+      stateTitle = 'Копия на устройстве';
+      stateText = ab.formatWhen(st.internalSavedAt || st.savedAt) || 'готова к восстановлению';
+    }
+    var sourceText = backupSourceLabel(st.source);
+    var lastText = st.savedAt ? ab.formatWhen(st.savedAt) + (sourceText ? ' · ' + sourceText : '') : 'ещё не было';
+    var html = '<div class="autobackup-card ' + stateClass + '">' +
+      '<div class="autobackup-state">' +
+      '<span class="autobackup-dot" aria-hidden="true"></span>' +
+      '<div class="autobackup-state__text"><strong>' + esc(stateTitle) + '</strong><small>' + esc(stateText) + '</small></div>' +
+      '</div>' +
+      '<dl class="autobackup-facts">' +
+      '<div><dt>Папка</dt><dd>Загрузки/MoyFitness' + (st.safLinked ? ' <em>· доступ выбран вручную</em>' : '') + '</dd></div>' +
+      '<div><dt>Файл</dt><dd>MoyFitness-backup.json</dd></div>' +
+      '<div><dt>Последнее сохранение</dt><dd>' + esc(lastText) + '</dd></div>' +
+      '<div><dt>Бэкап Android</dt><dd>' + (st.internalExists ? 'внутренняя копия есть' : 'включён') + '</dd></div>' +
+      (st.restored ? '<div><dt>Восстановлено</dt><dd>' + esc(ab.formatWhen(st.restored.savedAt) || 'при запуске') + '</dd></div>' : '') +
+      '</dl>' +
+      '</div>';
+    var actions = '';
+    if (st.needPermission) {
+      actions += '<button type="button" class="settings-action" data-set="backup-permission">' +
+        '<span class="settings-action__icon">' + U.icon('folder', 19) + '</span>' +
+        '<span><strong>Разрешить запись в «Загрузки»</strong><small>Android 7–9: копия появится в папке Загрузки/MoyFitness</small></span>' +
+        U.icon('chevron-right', 17) +
+        '</button>';
+    }
+    actions += '<button type="button" class="settings-action" data-set="backup-now">' +
+      '<span class="settings-action__icon">' + U.icon('save', 19) + '</span>' +
+      '<span><strong>Сохранить копию сейчас</strong><small>Обновить MoyFitness-backup.json в папке</small></span>' +
+      U.icon('chevron-right', 17) +
+      '</button>' +
+      '<button type="button" class="settings-action" data-set="backup-folder">' +
+      '<span class="settings-action__icon">' + U.icon('folder', 19) + '</span>' +
+      '<span><strong>Восстановить из папки</strong><small>После переустановки выберите Загрузки → MoyFitness</small></span>' +
+      U.icon('chevron-right', 17) +
+      '</button>';
+    return html + actions;
+  }
+
   App.actions['open-settings'] = function () {
     App.openSettings();
   };
 
   App.openSettings = function () {
+    var onBackupChange = function () {
+      var box = layer && layer.querySelector('#autoBackupBox');
+      if (box && layer.parentNode) box.innerHTML = autoBackupHtml();
+    };
     var layer = U.openSheet({
       full: true,
       className: 'sheet--settings',
@@ -43,10 +137,12 @@
       subtitle: 'Всё хранится на этом устройстве',
       content: '',
       onClosed: function () {
+        document.removeEventListener('autobackup:change', onBackupChange);
         App.updateBrand();
         App.renderAll();
       }
     });
+    document.addEventListener('autobackup:change', onBackupChange);
 
     function render() {
       var st = App.state.settings;
@@ -131,6 +227,11 @@
           '<p class="storage-line">' + U.icon('info', 13) + ' Занято на устройстве: ' + storageSize() + '</p>' +
           '</div>' +
 
+          '<div class="settings-section settings-section--backup">' +
+          '<h3>Автосохранение на устройстве</h3>' +
+          '<div id="autoBackupBox">' + autoBackupHtml() + '</div>' +
+          '</div>' +
+
           '<div class="settings-section">' +
           '<h3>Приложение</h3>' +
           '<button type="button" class="settings-action" data-set="onboarding">' +
@@ -148,7 +249,7 @@
           '<span><strong>О приложении и иллюстрациях</strong><small>Источник упражнений и версия</small></span>' +
           U.icon('chevron-right', 17) +
           '</button>' +
-          '<p class="settings-version">Мой фитнес · версия 2.4.1 · онлайн-ассистент</p>' +
+          '<p class="settings-version">Мой фитнес · версия 2.5.0 · онлайн-ассистент</p>' +
           '</div>'
       });
     }
@@ -248,6 +349,28 @@
         }, 230);
         return;
       }
+      if (action === 'backup-now') {
+        if (!App.AutoBackup) return;
+        var saved = App.AutoBackup.saveNow();
+        if (saved && saved.ok) {
+          if (saved.public) {
+            U.toast('Копия сохранена: ' + (saved.folder || 'Загрузки/MoyFitness') + '/' + (saved.filename || 'MoyFitness-backup.json'), 'success', 'save');
+          } else {
+            U.toast('Копия сохранена во внутренней памяти' + (saved.needPermission ? '. Разрешите доступ к «Загрузкам»' : ''), saved.needPermission ? 'error' : 'success', 'save');
+          }
+        } else {
+          U.toast(saved && saved.error ? saved.error : 'Не удалось сохранить копию', 'error');
+        }
+        return;
+      }
+      if (action === 'backup-folder') {
+        if (App.AutoBackup) App.AutoBackup.chooseFolder();
+        return;
+      }
+      if (action === 'backup-permission') {
+        if (App.AutoBackup) App.AutoBackup.requestLegacyPermission();
+        return;
+      }
       if (action === 'about') {
         openAbout();
       }
@@ -287,6 +410,9 @@
     }).then(function (ok) {
       if (!ok) return;
       App.state = S.emptyState();
+      if (App.AutoBackup && typeof App.AutoBackup.clearBackups === 'function') {
+        App.AutoBackup.clearBackups();
+      }
       S.save(App.state);
       U.closeAllSheets(true);
       App.ui.tab = 'week';
@@ -368,7 +494,8 @@
         '<div class="about-row"><span>ИИ-ассистент</span><strong>3 сервиса + локальная база</strong></div>' +
         '<div class="about-row"><span>Трекинг организма</span><strong>вес, сон, энергия, крепатура</strong></div>' +
         '<div class="about-row"><span>Темы</span><strong>светлая и тёмная</strong></div>' +
-        '<div class="about-row"><span>Версия</span><strong>2.4.1</strong></div>' +
+        '<div class="about-row"><span>Автосохранение</span><strong>Загрузки/MoyFitness (Android)</strong></div>' +
+        '<div class="about-row"><span>Версия</span><strong>2.5.0</strong></div>' +
         '<div class="about-row"><span>Хранение данных</span><strong>локально</strong></div>' +
         '<p class="about-legal">Иллюстрации упражнений — Exercise data by RepDB (<a href="https://repdb.co" target="_blank" rel="noopener noreferrer">repdb.co</a>), используются по лицензии RepDB Free Tier. Приложение не связано с RepDB.</p>',
       footer: '<button type="button" class="btn btn--ghost btn--wide" data-sheet-close>Закрыть</button>'
@@ -423,20 +550,7 @@
           danger: true
         }).then(function (ok) {
           if (!ok) return;
-          App.state = imported;
-          S.save(App.state);
-          App.ui.selectedDate = S.todayKey();
-          App.ui.tab = 'week';
-          App.ui.logLimit = 12;
-          App.ui.expandedLogs = [];
-          App.ui.logTab = 'sessions';
-          App.ui.analystTab = 'overview';
-          App.ui.analystChat = [];
-          App.ui.analystCtx = { topicId: null, exercise: null, lastQuestion: '' };
-          App.ui.analystTyping = false;
-          U.closeAllSheets(true);
-          App.updateBrand();
-          App.renderAll();
+          applyImportedState(imported);
           U.toast('Данные восстановлены', 'success', 'upload');
         });
       };
@@ -446,6 +560,7 @@
 
   App.installApp = installApp;
   App.requestNotificationPermission = requestNotificationPermission;
+  App.applyImportedState = applyImportedState;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bindImport);

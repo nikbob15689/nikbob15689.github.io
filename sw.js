@@ -1,7 +1,7 @@
 /* Service worker: офлайн-кэш приложения и фотографий */
 importScripts('./data/catalog.js');
 
-const VERSION = 'fit-app-v2.4.1';
+const VERSION = 'fit-app-v2.5.0';
 const CORE = [
   './',
   './index.html',
@@ -24,6 +24,7 @@ const CORE = [
   './js/workout.js',
   './js/maxattempts.js',
   './js/nutrition.js',
+  './js/auto-backup.js',
   './js/download-page.js',
   './vendor/qrcode.min.js',
   './data/catalog.js',
