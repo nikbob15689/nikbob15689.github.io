@@ -249,7 +249,7 @@
           '<span><strong>О приложении и иллюстрациях</strong><small>Источник упражнений и версия</small></span>' +
           U.icon('chevron-right', 17) +
           '</button>' +
-          '<p class="settings-version">Мой фитнес · версия 2.5.0 · онлайн-ассистент</p>' +
+          '<p class="settings-version">Мой фитнес · версия 2.5.1 · онлайн-ассистент</p>' +
           '</div>'
       });
     }
@@ -495,7 +495,7 @@
         '<div class="about-row"><span>Трекинг организма</span><strong>вес, сон, энергия, крепатура</strong></div>' +
         '<div class="about-row"><span>Темы</span><strong>светлая и тёмная</strong></div>' +
         '<div class="about-row"><span>Автосохранение</span><strong>Загрузки/MoyFitness (Android)</strong></div>' +
-        '<div class="about-row"><span>Версия</span><strong>2.5.0</strong></div>' +
+        '<div class="about-row"><span>Версия</span><strong>2.5.1</strong></div>' +
         '<div class="about-row"><span>Хранение данных</span><strong>локально</strong></div>' +
         '<p class="about-legal">Иллюстрации упражнений — Exercise data by RepDB (<a href="https://repdb.co" target="_blank" rel="noopener noreferrer">repdb.co</a>), используются по лицензии RepDB Free Tier. Приложение не связано с RepDB.</p>',
       footer: '<button type="button" class="btn btn--ghost btn--wide" data-sheet-close>Закрыть</button>'
