@@ -68,12 +68,11 @@
     (App.state.history || []).forEach(function (h) {
       (h.exercises || []).forEach(function (ex) {
         if (S.normalize(ex.name) !== key) return;
-        var weight = S.weightValue(ex.weight);
-        if (!(weight > 0)) return;
-        (ex.setReps || []).forEach(function (reps) {
-          var value = e1rm(weight, reps);
+        S.setResults(ex).forEach(function (r) {
+          if (!(r.weight > 0)) return;
+          var value = e1rm(r.weight, r.reps);
           if (value > 0 && (!best || value > best.metric)) {
-            best = { metric: value, weight: weight, reps: Number(reps) || 0, date: h.date };
+            best = { metric: value, weight: r.weight, reps: r.reps, date: h.date };
           }
         });
       });

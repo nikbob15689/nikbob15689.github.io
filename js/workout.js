@@ -82,13 +82,21 @@
         restDuration: null,
         exercises: template.exercises.map(function (ex) {
           var count = Math.max(1, Number(ex.sets) || 1);
+          var baseWeight = ex.weight == null ? '' : String(ex.weight);
+          var sourceWeights = Array.isArray(ex.setWeights) ? ex.setWeights : [];
+          var setWeights = [];
+          for (var s = 0; s < count; s++) {
+            var rawWeight = s < sourceWeights.length && sourceWeights[s] != null ? sourceWeights[s] : baseWeight;
+            setWeights.push(S.sanitizeWeightInput(rawWeight));
+          }
           return {
             id: S.uid('aex'),
             name: ex.name,
             image: ex.image || '',
             sets: count,
             reps: String(ex.reps || '10'),
-            weight: ex.weight == null ? '' : String(ex.weight),
+            weight: baseWeight,
+            setWeights: setWeights,
             note: ex.note || '',
             superset: ex.superset || '',
             done: new Array(count).fill(false),
@@ -188,7 +196,7 @@
     body.innerHTML =
       '<div class="workout-intro">' +
       '<span class="workout-intro__icon">' + U.icon('flame', 18) + '</span>' +
-      '<p>Введите фактическое число повторений в каждом подходе и отметьте его. Между подходами запустится таймер отдыха. В суперсете подходы идут по кругу.</p>' +
+      '<p>Введите фактический вес и число повторений в каждом подходе и отметьте его. Между подходами запустится таймер отдыха. В суперсете подходы идут по кругу.</p>' +
       '</div>' +
       buildExerciseCards(active) +
       '<p class="workout-bottom-note">' + U.icon('info', 14) + ' Тренировку можно свернуть — прогресс сохранится.</p>';
@@ -244,11 +252,14 @@
     var setRows = '';
     for (var s = 0; s < ex.sets; s++) {
       var value = ex.repsDone && ex.repsDone[s] != null ? ex.repsDone[s] : '';
+      var weightValue = ex.setWeights && ex.setWeights[s] != null ? ex.setWeights[s] : (ex.weight || '');
       setRows += '<div class="set-line' + (ex.done[s] ? ' is-done' : '') + '" data-ws-setline="' + i + ':' + s + '">' +
         '<button type="button" class="set-btn set-check' + (ex.done[s] ? ' is-done' : '') + '" data-wk="set" data-i="' + i + '" data-s="' + s + '" aria-pressed="' + (ex.done[s] ? 'true' : 'false') + '" aria-label="Отметить подход ' + (s + 1) + '">' +
         '<span>' + (s + 1) + '</span></button>' +
         '<input type="text" class="set-reps" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="' + esc(target.label) + '" value="' + esc(value) + '" data-wk-reps data-i="' + i + '" data-s="' + s + '" aria-label="Повторения в подходе ' + (s + 1) + '">' +
         '<span class="set-line__unit">повт.</span>' +
+        '<input type="text" class="set-weight" inputmode="decimal" pattern="[0-9.,]*" maxlength="7" autocomplete="off" placeholder="—" value="' + esc(weightValue) + '" data-wk-weight data-i="' + i + '" data-s="' + s + '" aria-label="Вес в подходе ' + (s + 1) + ', кг">' +
+        '<span class="set-line__unit">кг</span>' +
         '<span class="set-line__state">' + (ex.done[s] ? U.icon('check', 14) : '') + '</span>' +
         '</div>';
     }
@@ -261,17 +272,16 @@
       '<div class="ws-ex__info">' +
       '<span class="ws-ex__index' + (group ? ' ws-ex__index--ss' : '') + '">' + label + '</span>' +
       '<h3>' + esc(ex.name) + '</h3>' +
-      '<div class="ws-ex__target">' + ex.sets + ' × ' + esc(ex.reps) + (ex.weight ? ' · <span data-wk-weight-label="' + i + '">' + esc(ex.weight) + '</span> кг' : '') + '</div>' +
+      '<div class="ws-ex__target">' + ex.sets + ' × ' + esc(ex.reps) + (ex.weight ? ' · план <span data-wk-weight-label="' + i + '">' + esc(ex.weight) + '</span> кг' : '') + '</div>' +
       (ex.note ? '<p class="ws-ex__note">' + esc(ex.note) + '</p>' : '') +
       '</div>' +
       '<span class="ws-ex__count" data-ws-count="' + i + '">' + count + '/' + ex.sets + '</span>' +
       '</div>' +
       '<div class="ws-ex__sets">' +
-      '<span class="ws-ex__sets-label">' + (group ? 'Круги · повторы' : 'Подходы · повторы') + '</span>' +
+      '<span class="ws-ex__sets-label">' + (group ? 'Круги · вес и повторы' : 'Подходы · вес и повторы') + '</span>' +
       '<div class="set-list">' + setRows + '</div>' +
       '</div>' +
-      '<div class="ws-ex__foot">' +
-      '<label class="ws-weight"><span>Вес</span><input class="input input--mini" inputmode="decimal" maxlength="8" value="' + esc(ex.weight) + '" data-wk-weight="' + i + '" aria-label="Рабочий вес"><span>кг</span></label>' +
+      '<div class="ws-ex__foot"' + (complete ? '' : ' hidden') + '>' +
       '<span class="ws-ex__done-hint">' + (complete ? U.icon('check-circle', 14) + ' готово' : '') + '</span>' +
       '</div>' +
       '</article>';
@@ -358,6 +368,13 @@
         return;
       }
       if (repsValue) ex.repsDone[s] = repsValue;
+      var weightInput = overlay.querySelector('[data-wk-weight][data-i="' + i + '"][data-s="' + s + '"]');
+      if (weightInput) {
+        var weightValue = S.sanitizeWeightInput(weightInput.value);
+        if (weightInput.value !== weightValue) weightInput.value = weightValue;
+        if (!Array.isArray(ex.setWeights)) ex.setWeights = [];
+        ex.setWeights[s] = weightValue;
+      }
       ex.done[s] = !wasDone;
       var group = supersetAt(active, i);
       var roundDone = true;
@@ -437,12 +454,20 @@
     }
     var input = ev.target.closest('[data-wk-weight]');
     if (!input) return;
-    var i = Number(input.getAttribute('data-wk-weight'));
+    var i = Number(input.getAttribute('data-i'));
+    var s = Number(input.getAttribute('data-s'));
     var active = App.state.active;
-    if (!active || !active.exercises[i]) return;
-    active.exercises[i].weight = input.value;
-    var label = overlay.querySelector('[data-wk-weight-label="' + i + '"]');
-    if (label) label.textContent = input.value || '—';
+    var ex = active && active.exercises[i];
+    if (!ex) return;
+    var cleaned = S.sanitizeWeightInput(input.value);
+    if (input.value !== cleaned) input.value = cleaned;
+    if (!Array.isArray(ex.setWeights)) ex.setWeights = [];
+    for (var k = 0; k < ex.sets; k++) {
+      if (typeof ex.setWeights[k] !== 'string') {
+        ex.setWeights[k] = S.sanitizeWeightInput(ex.weight == null ? '' : ex.weight);
+      }
+    }
+    ex.setWeights[s] = cleaned;
     clearTimeout(weightTimer);
     weightTimer = setTimeout(function () {
       if (App.state.active) App.saveQuiet();
@@ -472,6 +497,8 @@
     if (counter) counter.textContent = count + '/' + ex.sets;
     var hint = card.querySelector('.ws-ex__done-hint');
     if (hint) hint.innerHTML = count >= ex.sets ? U.icon('check-circle', 14) + ' готово' : '';
+    var foot = card.querySelector('.ws-ex__foot');
+    if (foot) foot.hidden = count < ex.sets;
 
     var total = totalSets(active);
     var done = activeDoneSets(active);
@@ -601,7 +628,7 @@
       content: '<div class="photo-view">' + (ex.image
         ? '<img src="' + esc(ex.image) + '" alt="' + esc(ex.name) + '">'
         : '<div class="photo-view__empty">' + U.icon('image', 36) + '<span>Нет фотографии</span></div>') + '</div>' +
-        '<div class="photo-view__meta"><span>' + ex.sets + ' × ' + esc(ex.reps) + (ex.weight ? ' · ' + esc(ex.weight) + ' кг' : '') + '</span>' +
+        '<div class="photo-view__meta"><span>' + ex.sets + ' × ' + esc(ex.reps) + (ex.weight ? ' · план ' + esc(ex.weight) + ' кг' : '') + '</span>' +
         (cat ? '<a href="' + esc(cat.page) + '" target="_blank" rel="noopener noreferrer">Открыть на ' + esc(cat.provider) + ' ↗</a>' : '') + '</div>'
     });
   }
@@ -630,11 +657,16 @@
       durationSec: Math.max(1, Math.round((finishedAt - active.startedAt) / 1000)),
       exercises: active.exercises.map(function (ex) {
         var setReps = [];
+        var setWeights = [];
         ex.done.forEach(function (isDone, si) {
           if (!isDone) return;
           var n = Number(String((ex.repsDone && ex.repsDone[si]) || '').replace(/\D/g, ''));
           if (!n) n = S.targetReps(ex.reps).low;
           setReps.push(n);
+          var rawWeight = Array.isArray(ex.setWeights) && si < ex.setWeights.length && ex.setWeights[si] != null
+            ? ex.setWeights[si]
+            : ex.weight;
+          setWeights.push(S.sanitizeWeightInput(rawWeight));
         });
         return {
           name: ex.name,
@@ -644,6 +676,7 @@
           reps: ex.reps,
           weight: ex.weight || '',
           setReps: setReps,
+          setWeights: setWeights,
           superset: ex.superset || ''
         };
       })
@@ -696,6 +729,7 @@
           sets: Math.max(1, Number(ex.sets) || 1),
           reps: ex.reps || '10',
           weight: ex.weight || '',
+          setWeights: Array.isArray(ex.setWeights) ? ex.setWeights.slice(0, 30) : [],
           note: '',
           superset: ex.superset || ''
         };

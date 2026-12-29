@@ -2623,7 +2623,7 @@ input[type="date"].input { color-scheme: dark; }
 .set-line {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   padding: 5px 8px 5px 5px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -2634,11 +2634,11 @@ input[type="date"].input { color-scheme: dark; }
   border-color: rgba(196, 161, 255, 0.26);
   background: rgba(196, 161, 255, 0.06);
 }
-.set-reps {
-  flex: 1;
+.set-reps,
+.set-weight {
   min-width: 0;
   height: 34px;
-  padding: 0 8px;
+  padding: 0 6px;
   color: var(--text);
   font-size: 12px;
   font-weight: 800;
@@ -2651,8 +2651,12 @@ input[type="date"].input { color-scheme: dark; }
   -webkit-appearance: none;
   appearance: none;
 }
-.set-reps::placeholder { color: var(--muted-2); font-weight: 600; opacity: 0.8; }
-.set-reps:focus { border-color: var(--accent-line); background: rgba(255, 255, 255, 0.055); }
+.set-reps { flex: 0.85 1 0; }
+.set-weight { flex: 1.15 1 0; }
+.set-reps::placeholder,
+.set-weight::placeholder { color: var(--muted-2); font-weight: 600; opacity: 0.8; }
+.set-reps:focus,
+.set-weight:focus { border-color: var(--accent-line); background: rgba(255, 255, 255, 0.055); }
 .set-line__unit { flex: 0 0 auto; color: var(--muted-2); font-size: 8.5px; font-weight: 700; }
 .set-line__state { display: grid; place-items: center; flex: 0 0 18px; width: 18px; color: var(--accent); }
 .set-btn {
@@ -2692,19 +2696,11 @@ input[type="date"].input { color-scheme: dark; }
 .ws-ex__foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 10px;
   margin-top: 9px;
   padding-top: 9px;
   border-top: 1px solid var(--line);
-}
-.ws-weight {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--muted-2);
-  font-size: 8.5px;
-  font-weight: 700;
 }
 .ws-ex__done-hint {
   display: inline-flex;
@@ -3476,7 +3472,8 @@ html.js .app-splash { display: grid; }
   .select,
   .search-box input { font-size: 16px; }
   .input--mini { width: 58px; font-size: 16px; }
-  .set-reps { font-size: 16px; }
+  .set-reps,
+  .set-weight { font-size: 16px; }
 }
 
 @media (max-width: 359px) {
@@ -3704,6 +3701,7 @@ html.js .app-splash { display: grid; }
   font-size: 8px;
   font-style: normal;
   font-weight: 800;
+  white-space: nowrap;
 }
 .log-ex__num { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
 .log-ex__num small { color: var(--muted-2); font-size: 8px; font-weight: 600; }

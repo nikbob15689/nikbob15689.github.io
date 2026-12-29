@@ -528,14 +528,50 @@
     };
   }
 
+  /* Ввод веса подхода: цифры и один разделитель (запятая или точка),
+     до 4 цифр целой и 2 дробной части. "40," / "40." сохраняются, пока идёт ввод. */
+  function sanitizeWeightInput(value) {
+    var s = String(value == null ? '' : value);
+    var out = '';
+    var intDigits = 0;
+    var fracDigits = 0;
+    var sep = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch >= '0' && ch <= '9') {
+        if (!sep) {
+          if (intDigits < 4) { out += ch; intDigits++; }
+        } else if (fracDigits < 2) {
+          out += ch;
+          fracDigits++;
+        }
+      } else if ((ch === ',' || ch === '.') && !sep) {
+        if (!intDigits) { out = '0'; intDigits = 1; }
+        sep = ch;
+        out += ch;
+      }
+    }
+    return out;
+  }
+
   function normalizeHistory(h) {
     h = h && typeof h === 'object' ? h : {};
     var exercises = (Array.isArray(h.exercises) ? h.exercises.slice(0, 80) : []).map(function (e) {
       e = e && typeof e === 'object' ? e : {};
-      var setReps = (Array.isArray(e.setReps) ? e.setReps : []).map(function (v) {
-        var n = Number(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.]/g, ''));
-        return isFinite(n) ? Math.round(n) : 0;
-      }).filter(function (n) { return n > 0; }).slice(0, 30);
+      var baseWeight = e.weight == null ? '' : clip(e.weight, 40);
+      var rawReps = Array.isArray(e.setReps) ? e.setReps : [];
+      var rawWeights = Array.isArray(e.setWeights) ? e.setWeights : null;
+      var setReps = [];
+      var setWeights = [];
+      for (var ri = 0; ri < rawReps.length && setReps.length < 30; ri++) {
+        var n = Number(String(rawReps[ri] == null ? '' : rawReps[ri]).replace(',', '.').replace(/[^\d.]/g, ''));
+        if (!isFinite(n) || !(Math.round(n) > 0)) continue;
+        setReps.push(Math.round(n));
+        var rawWeight = rawWeights && ri < rawWeights.length && rawWeights[ri] != null
+          ? rawWeights[ri]
+          : baseWeight;
+        setWeights.push(sanitizeWeightInput(rawWeight));
+      }
       var doneSets = Math.max(0, Math.min(100, Number(e.doneSets) || 0));
       if (!doneSets && setReps.length) doneSets = Math.min(100, setReps.length);
       return {
@@ -544,8 +580,9 @@
         sets: Math.max(0, Math.min(100, Number(e.sets) || 0)),
         doneSets: doneSets,
         reps: clip(e.reps == null ? '' : e.reps, 40),
-        weight: e.weight == null ? '' : clip(e.weight, 40),
+        weight: baseWeight,
         setReps: setReps,
+        setWeights: setWeights,
         superset: e.superset ? clip(e.superset, 64) : ''
       };
     });
@@ -761,11 +798,16 @@
             var count = Math.max(1, Math.min(30, Number(e.sets) || 1));
             var doneRaw = Array.isArray(e.done) ? e.done : [];
             var repsRaw = Array.isArray(e.repsDone) ? e.repsDone : [];
+            var weightsRaw = Array.isArray(e.setWeights) ? e.setWeights : [];
+            var baseWeight = e.weight == null ? '' : clip(e.weight, 40);
             var done = [];
             var repsDone = [];
+            var setWeights = [];
             for (var si = 0; si < count; si++) {
               done.push(!!doneRaw[si]);
               repsDone.push(repsRaw[si] == null ? '' : clip(repsRaw[si], 8));
+              var rawWeight = si < weightsRaw.length && weightsRaw[si] != null ? weightsRaw[si] : baseWeight;
+              setWeights.push(sanitizeWeightInput(rawWeight));
             }
             return {
               id: safeId(e.id, 'aex'),
@@ -773,11 +815,12 @@
               image: safeImage(e.image || ''),
               sets: count,
               reps: clip(e.reps == null ? '10' : e.reps, 40),
-              weight: e.weight == null ? '' : clip(e.weight, 40),
+              weight: baseWeight,
               note: clip(e.note || '', 400),
               superset: e.superset && validId(e.superset) ? String(e.superset) : '',
               done: done,
-              repsDone: repsDone
+              repsDone: repsDone,
+              setWeights: setWeights
             };
           });
           normalizeSupersets(activeExercises);
@@ -965,6 +1008,33 @@
     return m ? parseFloat(m[0]) : 0;
   }
 
+  /* Вес конкретного подхода: из setWeights, иначе базовый вес упражнения. */
+  function setWeightRaw(ex, index) {
+    if (!ex || typeof ex !== 'object') return '';
+    if (Array.isArray(ex.setWeights) && index >= 0 && index < ex.setWeights.length && ex.setWeights[index] != null) {
+      return clip(ex.setWeights[index], 40);
+    }
+    return ex.weight == null ? '' : clip(ex.weight, 40);
+  }
+
+  function setWeightValue(ex, index) {
+    return weightValue(setWeightRaw(ex, index));
+  }
+
+  /* Выполненные подходы упражнения в истории: повторы и вес каждого подхода. */
+  function setResults(ex) {
+    if (!ex || typeof ex !== 'object') return [];
+    var reps = Array.isArray(ex.setReps) ? ex.setReps : [];
+    var out = [];
+    for (var i = 0; i < reps.length && out.length < 60; i++) {
+      var n = Number(String(reps[i] == null ? '' : reps[i]).replace(',', '.').replace(/[^\d.]/g, ''));
+      if (!isFinite(n) || !(Math.round(n) > 0)) continue;
+      var raw = setWeightRaw(ex, i);
+      out.push({ reps: Math.round(n), weight: weightValue(raw), weightRaw: String(raw == null ? '' : raw).trim() });
+    }
+    return out;
+  }
+
   function estimateSetMetric(weight, reps) {
     var w = Number(weight) || 0;
     var n = Number(reps) || 0;
@@ -981,12 +1051,11 @@
     list.forEach(function (h) {
       var sessionBest = {};
       (h.exercises || []).forEach(function (ex) {
-        var reps = (Array.isArray(ex.setReps) ? ex.setReps : []).map(function (n) { return Number(n) || 0; }).filter(function (n) { return n > 0; });
-        if (!reps.length) return;
+        var results = setResults(ex);
+        if (!results.length) return;
         var key = normalize(ex.name);
         if (!key) return;
-        var w = weightValue(ex.weight);
-        var metric = reps.reduce(function (m, n) { return Math.max(m, estimateSetMetric(w, n)); }, 0);
+        var metric = results.reduce(function (m, r) { return Math.max(m, estimateSetMetric(r.weight, r.reps)); }, 0);
         if (!(metric > 0)) return;
         if (!(sessionBest[key] >= metric)) sessionBest[key] = metric;
       });
@@ -1174,7 +1243,11 @@
     streakWeeks: streakWeeks,
     overallStats: overallStats,
     weeklySummaries: weeklySummaries,
+    sanitizeWeightInput: sanitizeWeightInput,
     weightValue: weightValue,
+    setWeightRaw: setWeightRaw,
+    setWeightValue: setWeightValue,
+    setResults: setResults,
     personalRecords: personalRecords,
     groupBalance: groupBalance,
     estimateSetMetric: estimateSetMetric,

@@ -371,18 +371,27 @@
       (h.exercises || []).forEach(function (ex) {
         if (S.normalize(ex.name) !== key) return;
         if (!(Number(ex.doneSets) > 0)) return;
-        var reps = (Array.isArray(ex.setReps) ? ex.setReps : []).map(function (n) { return Number(n) || 0; }).filter(function (n) { return n > 0; });
-        var weight = numFromWeight(ex.weight);
-        var best = reps.length ? Math.max.apply(null, reps) : null;
-        var worst = reps.length ? Math.min.apply(null, reps) : null;
+        var results = S.setResults(ex);
+        if (!results.length) return;
+        var reps = results.map(function (r) { return r.reps; });
+        var weights = results.map(function (r) { return r.weight; });
+        var weight = weights.reduce(function (m, w) { return Math.max(m, w); }, 0);
+        var top = results.filter(function (r) { return Math.abs(r.weight - weight) < 0.01; });
+        var topReps = top.map(function (r) { return r.reps; });
+        var best = topReps.length ? Math.max.apply(null, topReps) : null;
+        var worst = topReps.length ? Math.min.apply(null, topReps) : null;
+        var metric = results.reduce(function (m, r) { return Math.max(m, estimate1RM(r.weight, r.reps)); }, 0);
         out.push({
           date: h.date,
           finishedAt: Number(h.finishedAt) || 0,
           name: ex.name,
           reps: reps,
+          weights: weights,
+          topReps: topReps,
           best: best,
           worst: worst,
           weight: weight,
+          metric: metric,
           plannedReps: ex.reps || '',
           totalSets: Number(ex.doneSets) || 0
         });
@@ -568,18 +577,25 @@
       (h.exercises || []).forEach(function (ex) {
         var key = S.normalize(ex.name);
         if (!key) return;
-        var reps = (Array.isArray(ex.setReps) ? ex.setReps : []).map(function (n) { return Number(n) || 0; }).filter(function (n) { return n > 0; });
-        if (!reps.length) return;
-        var w = numFromWeight(ex.weight);
-        var best = Math.max.apply(null, reps);
+        var results = S.setResults(ex);
+        if (!results.length) return;
+        var reps = results.map(function (r) { return r.reps; });
+        var weights = results.map(function (r) { return r.weight; });
+        var w = weights.reduce(function (m, v) { return Math.max(m, v); }, 0);
+        var top = results.filter(function (r) { return Math.abs(r.weight - w) < 0.01; });
+        var topReps = top.map(function (r) { return r.reps; });
+        var best = topReps.length ? Math.max.apply(null, topReps) : null;
+        var metric = results.reduce(function (m, r) { return Math.max(m, estimate1RM(r.weight, r.reps)); }, 0);
         if (!map[key]) map[key] = { name: ex.name, sessions: [] };
         map[key].sessions.push({
           date: h.date,
           finishedAt: Number(h.finishedAt) || 0,
           best: best,
+          topReps: topReps,
           reps: reps,
+          weights: weights,
           weight: w,
-          metric: estimate1RM(w, best)
+          metric: metric
         });
       });
     });
@@ -1112,7 +1128,8 @@
     } else {
       pill = '<span class="rec-pill' + cls + '">' + (kind === 'down' ? '−' : '+') + fmtKg(delta) + ' кг</span>';
     }
-    var repsLabel = rec.last && rec.last.reps && rec.last.reps.length ? rec.last.reps.join(' · ') + ' повт.' : 'нет данных';
+    var shownReps = rec.last && rec.last.topReps && rec.last.topReps.length ? rec.last.topReps : (rec.last && rec.last.reps ? rec.last.reps : []);
+    var repsLabel = shownReps.length ? shownReps.join(' · ') + ' повт.' : 'нет данных';
     var weightLabel = rec.last && rec.last.weight > 0 ? fmtKg(rec.last.weight) + ' кг' : 'свой вес';
     var apply = rec.applied || kind === 'stagnant' ? '' :
       '<button type="button" class="btn btn--tiny btn--soft" data-action="apply-rec" data-name="' + esc(rec.name) + '">' + U.icon('check', 14) + ' Применить в план</button>';
@@ -1433,7 +1450,7 @@
       body = recListHtml(shownRecs, actionList) +
         '<div class="analyst-howto">' +
         '<span class="analyst-howto__icon">' + U.icon('grip', 18) + '</span>' +
-        '<div><strong>Как я считаю вес</strong><p>Сравниваю повторы двух последних тренировок с одинаковым весом и целевым диапазоном плана. Верх диапазона два раза подряд — повышаю. Ниже нижней границы два раза подряд — снижаю. Три одинаковых результата — предлагаю разгрузку.</p></div>' +
+        '<div><strong>Как я считаю вес</strong><p>Беру самый тяжёлый рабочий вес из подходов тренировки и повторы на нём. Сравниваю две последние тренировки с одинаковым весом и целевым диапазоном плана. Верх диапазона два раза подряд — повышаю. Ниже нижней границы два раза подряд — снижаю. Три одинаковых результата — предлагаю разгрузку.</p></div>' +
         '</div>' +
         '<div class="source-note source-note--quiet">' + U.icon('info', 15) + '<span>Рекомендации носят тренировочный характер. При боли, травме или заболевании обратитесь к врачу.</span></div>';
     } else if (tab === 'trends') {
@@ -1612,7 +1629,8 @@
       var last = rec.last;
       var prev = sessions.length > 1 ? sessions[sessions.length - 2] : null;
       var weight = last.weight > 0 ? fmtKg(last.weight) + ' кг' : 'свой вес';
-      lines.push('Последняя запись по «' + name + '»: ' + weight + ' × ' + (last.reps.length ? last.reps.join(' · ') : last.best) + ' повт. Цель плана — ' + rec.target.label + '.');
+      var lastReps = last.topReps && last.topReps.length ? last.topReps : (last.reps || []);
+      lines.push('Последняя запись по «' + name + '»: ' + weight + ' × ' + (lastReps.length ? lastReps.join(' · ') : last.best) + ' повт. Цель плана — ' + rec.target.label + '.');
       if (prev && prev.weight === last.weight && prev.best != null && last.best != null) {
         lines.push('По сравнению с предыдущей тренировкой: ' + (last.best > prev.best ? '+' : '') + (last.best - prev.best) + ' повтор в лучшем подходе. ' +
           (last.best > prev.best ? 'Прогресс есть — продолжай в том же духе.' : 'Пока без роста. Проверь сон, еду и отдых между подходами.'));
@@ -1938,8 +1956,13 @@
     if (recent.length) {
       var rows = recent.map(function (h) {
         var exercises = (h.exercises || []).filter(function (e) { return Number(e.doneSets) > 0; }).slice(0, 5).map(function (e) {
-          var reps = Array.isArray(e.setReps) && e.setReps.length ? e.setReps.slice(0, 8).join('/') : (Number(e.doneSets) || 0) + ' подх.';
-          return ctxClip(e.name, 60) + (e.weight ? ' ' + ctxClip(e.weight, 12) + ' кг' : '') + ' × ' + ctxClip(reps, 40);
+          var results = S.setResults(e);
+          if (!results.length) return ctxClip(e.name, 60) + ' ' + (Number(e.doneSets) || 0) + ' подх.';
+          var parts = results.slice(0, 8).map(function (r) {
+            var w = r.weight > 0 ? String(Math.round(r.weight * 100) / 100).replace('.', ',') + 'кг×' : '';
+            return w + r.reps;
+          });
+          return ctxClip(e.name, 60) + ' ' + ctxClip(parts.join('/'), 50);
         });
         return ctxClip(h.date, 10) + ' «' + ctxClip(h.name, 60) + '»: ' + exercises.join('; ');
       });

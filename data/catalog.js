@@ -1,4 +1,4 @@
-/* База упражнений и иллюстрации: Exercise data by RepDB (https://repdb.co); вариации — FitApp 2.5.1 */
+/* База упражнений и иллюстрации: Exercise data by RepDB (https://repdb.co); вариации — FitApp 2.5.2 */
 (function (root) {
   root.EXERCISE_FAMILY_TITLES = {
   "abduction": "Отведение ног",

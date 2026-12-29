@@ -614,13 +614,20 @@
     var exercisesDone = (h.exercises || []).filter(function (e) { return e.doneSets > 0; }).length;
     var d = S.parseKey(h.date);
     var details = (h.exercises || []).map(function (ex) {
-      var reps = ex.setReps && ex.setReps.length
-        ? '<span class="log-ex__reps">' + ex.setReps.map(function (n) { return '<i>' + n + '</i>'; }).join('') + '</span>'
+      var results = S.setResults(ex);
+      var reps = results.length
+        ? '<span class="log-ex__reps">' + results.map(function (r) {
+          var w = r.weight > 0 ? String(Math.round(r.weight * 100) / 100).replace('.', ',') : '';
+          var label = w ? w + '×' + r.reps : String(r.reps);
+          var title = (w ? w + ' кг × ' : '') + r.reps + ' повт.';
+          return '<i title="' + esc(title) + '">' + esc(label) + '</i>';
+        }).join('') + '</span>'
         : '';
+      var legacyWeight = !results.length && ex.weight ? '<small>' + esc(ex.weight) + ' кг</small>' : '';
       return '<div class="log-ex">' + App.thumb(ex.image, ex.name, 'thumb--xxs') +
         '<span class="log-ex__name"><span>' + esc(ex.name) + '</span>' +
         (reps || '<small>подходы без повторов</small>') + '</span>' +
-        '<span class="log-ex__num">' + ex.doneSets + '/' + ex.sets + (ex.weight ? '<small>' + esc(ex.weight) + ' кг</small>' : '') + '</span>' +
+        '<span class="log-ex__num">' + ex.doneSets + '/' + ex.sets + legacyWeight + '</span>' +
         '</div>';
     }).join('');
     return '<article class="log-entry' + (expanded ? ' is-open' : '') + '" style="--tone:' + color + '">' +
